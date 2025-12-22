@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Vanguarda Académia - Editorial</title>
+  <link href="{{ asset('assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+  <link href="{{ asset('assets/css/main.css') }}" rel="stylesheet">
+</head>
+<body>
+
+  @include('components.header')
+
+  <main class="main">
+      <section class="section">
+        <div class="container">
+          <h2 class="mb-4" style="color: #ffbb70;">Editorial</h2>
+          <p>É com grande satisfação que apresentamos a edição Vol. {{$edicao->volume_numero}}, N. {{$edicao->numero}}, {{$edicao->ano}} da Vanguarda Acadêmica. Nesta edição, reunimos artigos que refletem a diversidade e a excelência da produção acadêmica nacional e internacional.</p>
+          <p>Destacamos {{$edicao->destaque}}.</p>
+          <p>Agradecemos aos autores, revisores e à equipa editorial pelo empenho e dedicação. Desejamos a todos uma excelente leitura!</p>
+          <p class="mt-4"><strong>Dr. {{$editor_chefe->name}}<br>Editor-Chefe</strong></p>
+        </div>
+      </section>
+  </main>
+  
+  @include('components.footer')
+
+</body>
+</html> 
