@@ -55,31 +55,6 @@
                     <h4 style="color: #ffbb70;">Introdução</h4>
                     <p>{{ $artigo->introducao }}</p>
                 </div>
-                
-                <div>
-                    <h4 style="color: #ffbb70;">Métodos</h4>
-                    <p>{{ $artigo->metodos }}</p>
-                </div>
-                
-                <div>
-                    <h4 style="color: #ffbb70;">Resultados</h4>
-                    <p>{{ $artigo->resultados }}</p>
-                </div>
-
-                <div>
-                    <h4 style="color: #ffbb70;">Discussão</h4>
-                    <p>{{ $artigo->discussao }}</p>
-                </div>
-
-                <div>
-                    <h4 style="color: #ffbb70;">Considerações finais</h4>
-                    <p>{{ $artigo->consideracoes }}</p>
-                </div>
-
-                <div>
-                    <h4 style="color: #ffbb70;">Agradecimentos</h4>
-                    <p>{{ $artigo->agradecimentos }}</p>
-                </div>
 
                 <div>
                     <h4 style="color: #ffbb70;">Referências</h4>

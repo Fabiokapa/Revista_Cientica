@@ -63,7 +63,11 @@
 <body>
   <div class="auth-wrapper">
     <!--imagem -->
-    <div class="auth-image"></div>
+    <div class="auth-image">
+         <div class="p-5">  
+              <a href="#"><i class="bi bi-arrow-left text-white"></i></a>
+         </div>
+    </div>
 
     <!-- formulário -->
     <div class="auth-form">
