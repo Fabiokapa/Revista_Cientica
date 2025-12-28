@@ -64,10 +64,10 @@
                                     </div>
                                 
                                     <div class="mb-3">
-                                        <label for="ativo" class="form-label">Ativo *</label>
+                                        <label for="ativo" class="form-label">Activo *</label>
                                         <select id="ativo" name="ativo" class="form-select" value="{{ old('ativo') }}" required>
                                             <option value="">-- Selecione --</option>
-                                            <option value="1" {{ old('ativo') == 1 ? 'selected' : '' }}>Ativo</option>
+                                            <option value="1" {{ old('ativo') == 1 ? 'selected' : '' }}>Activo</option>
                                             <option value="0" {{ old('ativo') == 0 ? 'selected' : '' }}>Inativo</option>
                                         </select>
                                     </div>

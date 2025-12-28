@@ -44,7 +44,7 @@
                                     <th>Nome</th>
                                     <th>Tipo</th>
                                     <th>Status</th>
-                                    <th>Ações</th>
+                                    <th>Acções</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -54,7 +54,7 @@
                                         <td>{{ $value->tipo }}</td>
                                         <td>
                                             @if ($value->ativo)
-                                                <span class="badge bg-success status-badge">Ativo</span>
+                                                <span class="badge bg-success status-badge">Activo</span>
                                             @else
                                                 <span class="badge bg-warning status-badge">Inativo</span>
                                             @endif

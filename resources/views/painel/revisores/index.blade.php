@@ -20,7 +20,7 @@
                             <th>email</th>
                             <th>Espacialidade</th>
                             <th>Data criação</th>
-                            <th>Ações</th>
+                            <th>Acções</th>
                         </tr>
                         </thead>
                         

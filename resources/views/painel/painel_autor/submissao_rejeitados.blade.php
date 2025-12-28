@@ -28,7 +28,7 @@
                                 <th>Status</th>
                                 <th>Revisor</th>
                                 <th>Data submissão</th>
-                                <th>Ações</th>
+                                <th>Acções</th>
                             </tr>
                             </thead>
                             <tbody>

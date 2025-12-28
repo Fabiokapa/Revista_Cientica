@@ -37,7 +37,7 @@
                                 <th>Título</th>
                                 <th>Status</th>
                                 <th>D/ submissão</th>
-                                <th>Ações</th>
+                                <th>Acções</th>
                             </tr>
                             </thead>
                             <tbody>

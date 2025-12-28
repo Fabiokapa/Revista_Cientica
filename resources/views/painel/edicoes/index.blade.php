@@ -37,7 +37,7 @@
                             <th>Volume</th>
                             <th>Volume numero</th>
                             <th>Numero</th>
-                            <th>Ações</th>
+                            <th>Acções</th>
                         </tr>
                     </thead>
 

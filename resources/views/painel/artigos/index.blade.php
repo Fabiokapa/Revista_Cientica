@@ -40,7 +40,7 @@
                             <th>Titulo</th>
                             <th>Autor </th>
                             <th>Status</th>
-                            <th>Ações</th>
+                            <th>Acções</th>
                         </tr>
                         </thead>
                         <tbody>

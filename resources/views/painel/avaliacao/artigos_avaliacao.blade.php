@@ -31,7 +31,7 @@
                             <th>Veredito editor</th>
                             <th>Status</th>
                             <th>Criterio de relevancia</th>
-                            <th>Ações</th>
+                            <th>Acções</th>
                         </tr>
                         </thead>
                         

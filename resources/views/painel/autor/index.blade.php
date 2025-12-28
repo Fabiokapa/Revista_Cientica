@@ -38,7 +38,7 @@
                                 <th>Nome</th>
                                 <th>Email</th>
                                 <th>Instituição</th>
-                                <th>Ações</th>
+                                <th>Acções</th>
                             </tr>
                         </thead>
 
