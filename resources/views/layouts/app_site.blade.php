@@ -43,8 +43,9 @@
     @yield('normas_autores')
     @yield('contacto')
     @yield('dashboard')
-    @yield('artigo')
+    @yield('artigoss')
     @yield('metricas')
+    @yield('policia_acesso_aberto_direito')
 
   <!-- Scroll Top -->
   <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>

@@ -10,8 +10,7 @@
 
             <p><strong style="color: #011835;">Missão:</strong> Promover, divulgar e incentivar a produção científica e a reflexão crítica em diversas
             áreas do saber, contribuindo para o avanço do conhecimento académico, o
-            desenvolvimento social e a inovação científica, com especial atenção à realidade dos
-            países de língua portuguesa e do Sul Global.</p>
+            desenvolvimento social e a inovação científica.</p>
 
             <p><strong style="color: #011835;">Vissão:</strong> Ser uma referência editorial em inovação científica, diálogo interdisciplinar e
             pensamento crítico, consolidando-se como um espaço de excelência e vanguarda na
