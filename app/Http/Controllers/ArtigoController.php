@@ -32,8 +32,6 @@ class ArtigoController extends Controller
         $request->validate([
             'titulo'         => 'required|string|max:200',
             'resumo'         => 'required|string|max:2000',
-            'palavras'       => 'required|string|max:250',
-            'keywords'       => 'nullable|string|max:250',
             'area'           => 'required|string|max:100',
             'autor_nome'     => 'required|string|max:100',
             'autor_email'    => 'required|email|max:100',
@@ -72,8 +70,6 @@ class ArtigoController extends Controller
             $artigo = Artigo::create([
                 'titulo'       => $request->titulo,
                 'resumo'       => $request->resumo,
-                'palavras'     => $request->palavras,
-                'keywords'     => $request->keywords,
                 'area'         => $request->area,
                 'autor_nome'   => $request->autor_nome,
                 'autor_email'  => $request->autor_email,

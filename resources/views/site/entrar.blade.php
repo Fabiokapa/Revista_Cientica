@@ -65,7 +65,7 @@
     <!--imagem -->
     <div class="auth-image">
          <div class="p-5">  
-              <a href="#"><i class="bi bi-arrow-left text-white"></i></a>
+              <a href="{{route('site.index')}}"><i class="bi bi-arrow-left text-white"></i></a>
          </div>
     </div>
 

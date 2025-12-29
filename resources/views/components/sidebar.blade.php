@@ -93,15 +93,6 @@
                         <i class="bi bi-list-ul"></i>
                         Todos artigos
                     </a>
-                    
-                    @auth
-                        @if (Auth::user()->tipo === 'editor_chefe')
-                            <a class="nav-link {{ request()->routeIs('artigos.create') ? 'active' : '' }}"
-                            href="#"> <i class="bi bi-plus-circle"></i>
-                                Novo artigo
-                            </a>
-                        @endif
-                    @endauth
                 </div>
             </li>
 

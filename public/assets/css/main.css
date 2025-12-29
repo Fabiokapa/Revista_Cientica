@@ -975,6 +975,9 @@ body {
 #cards-edicoes #card-edicao .card img{
   width: 100%;
 }
+#cards-edicoes #card-edicao {
+  width: 260px;
+}
 
 /*-----------------------------------------------------
 # ENTRAR DE ADMINISTRADOR

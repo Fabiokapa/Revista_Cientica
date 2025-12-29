@@ -10,18 +10,23 @@
         <!-- Topbar -->
         @include('components.topbar_app')
 
+
+        <br>
+        
+
         <!-- Alertas -->
         @include('components.alert')
 
         <!-- Content Area -->
         <main class="content-area">
             <div class="container">
+
                 <!-- Page Header -->
                 <div class="page-header">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h2 class="page-title">Todos os autores</h2>
-                            <p class="page-subtitle">Gerencie autores da revista aqui </p>
+                            <p class="page-subtitle">Gerencie autores da revista aqui...</p>
                         </div>
                         @auth
                             @if (Auth::user()->tipo === 'editor_chefe')
@@ -49,23 +54,23 @@
                                     <td>{{ $value->email }}</td>
                                     <td>                 
                                         @if ($value->ativo == '1')
-                                            <p class="text-bg-success text-center">Activo</p>
+                                            <p class="badge bg-success status-badge">Activo</p>
                                         @else
-                                            <p class="text-bg-danger text-center">Inativo</p>
+                                            <p class="badge bg-success status-badge">Inativo</p>
                                         @endif
                                     </td>
-                                    <td>
+                                    <td class="">
                                         <!-- Botões -->
                                         <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalEditar{{ $value->id }}">
-                                            Editar
+                                            <i class="bi bi-pencil"></i>
                                         </button>
 
                                         <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalDeletar{{ $value->id }}">
-                                            Deletar
+                                            <i class="bi bi-trash"></i>
                                         </button>
 
                                         <a href="{{ route('autor.show', $value->id) }}" class="btn btn-sm btn-outline-secondary">
-                                            Visualizar
+                                            <i class="bi bi-eye"></i>
                                         </a>
                                     </td>
                                 </tr>
@@ -185,6 +190,7 @@
                         </tbody>
                     </table>
                 </div>
+                
             </div>
         </main>
     </div>

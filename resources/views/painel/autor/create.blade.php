@@ -25,7 +25,7 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h2 class="page-title">Adicionar autor</h2>
-                            <p class="page-subtitle">Registre as informações do autor aqui</p>
+                            <p class="page-subtitle">Registre as informações do autor aqui...</p>
                         </div>
                         <a href="{{route('painel.autor.index')}}" class="btn-custom">
                             <i class="bi bi-eye"></i>
@@ -138,13 +138,13 @@
                             <div class="mb-4 form-check">
                                 <input class="form-check-input" type="checkbox" id="termos" name="termos" required>
                                 <label class="form-check-label" for="termos">
-                                    Declaro que li e aceito a <a href="#" target="_blank">política editorial</a> da revista.
+                                    Declaro que li e aceito a <a href="{{ route('site.politica_acesso_aberto_direito') }}" target="_blank">política editorial</a> da revista.
                                 </label>    
                             </div>
                         </div>
                             
                         <div class="d-grid">
-                            <button type="submit" class="btn text-white" style="background-color: #011835">Registrar</button>
+                            <button type="submit" class="btn text-white" style="background-color: #011835">Registe</button>
                         </div>
                     </form>
                 </div>

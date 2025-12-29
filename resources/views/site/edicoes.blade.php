@@ -17,8 +17,8 @@
                         <div class="col-md-4 mb-4" id="card-edicao">
                             <div class="card shadow-sm h-100">
                                 <img src="{{ asset('storage/'.$item->banner_edicao) }}" 
-                                    class="card-img-top" 
-                                    alt="Capa da Edição {{ $item->numero }}">
+                                class="card-img-top" 
+                                alt="Capa da Edição {{ $item->numero }}">
 
                                 <div class="card-body">
                                     <h5 class="card-title">

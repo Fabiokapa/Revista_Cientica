@@ -25,7 +25,6 @@
                             <tr>
                                 <th>Título</th>
                                 <th>Status</th>
-                                <th>D/ submissão</th>
                                 <th>Acções</th>
                             </tr>
                             </thead>
@@ -60,12 +59,11 @@
                                                     
                                             @endswitch
                                         </td>
-                                        <td>{{\carbon\Carbon::parse($value->created_at)->format('d-m-Y') ?? 'N/A'}}</td>
                                         <td class="d-flex gap-2 flex-wrap">
                                         @auth
                                             @if (empty($value->revisor_id))
                                                 <a href="{{ route('painel.painel_autor.editar_sub', $value->id) }}" class="btn btn-sm btn-outline-primary">
-                                                    Editar
+                                                   <i class="bi bi-pencil"></i>
                                                 </a>
                                             @endif
                                         @endauth
@@ -73,13 +71,13 @@
                                         @auth
                                         @if (empty($value->revisor_id))
                                                 <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalDeletar{{ $value->id }}">
-                                                    Deletar
+                                                    <i class="bi bi-trash"></i>
                                                 </button>
                                             @endif
                                         @endauth
 
                                             <a href="{{ route('painel.painel_autor.detalhes_submissao', $value->id) }}" class="btn btn-sm btn-outline-secondary">
-                                                Visualizar
+                                                <i class="bi bi-eye"></i>
                                             </a>
                                         </td>
                                     </tr>

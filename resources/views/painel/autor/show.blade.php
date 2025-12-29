@@ -10,9 +10,12 @@
         <!-- Topbar -->
         @include('components.topbar_app')
 
+        <br>
+
         <!-- Content Area -->
         <main class="content-area">
            <div class="container">
+
                 <!-- Page Header -->
                 <div class="page-header">
                     <div class="d-flex justify-content-between align-items-center">
@@ -59,6 +62,7 @@
                         @endforeach
                     </ul>
                 </div>
+                
            </div>
         </main>
     </div>

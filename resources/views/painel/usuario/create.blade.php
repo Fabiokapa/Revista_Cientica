@@ -114,7 +114,7 @@
                             </div>
                                 
                             <div class="d-grid">
-                                <button type="submit" class="btn text-white p-2" style="background-color: #011835">Registrar</button>
+                                <button type="submit" class="btn text-white p-2" style="background-color: #011835">Registe</button>
                             </div>
                         </form>
                     </div>

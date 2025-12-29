@@ -76,19 +76,7 @@
                                         @endswitch
                                     </td>
                                     <td class="d-flex flex-wrap gap-2">
-                                        <!-- Botões -->                                    
-                                        @auth
-                                            @if (Auth::user()->tipo === 'editor_chefe')
-                                                <button class="btn btn-sm btn-outline-danger"
-                                                        data-bs-toggle="modal"
-                                                        data-bs-target="#modalDeletar{{ $value->id }}"
-                                                        data-bs-toggle="tooltip"
-                                                        title="Deletar este artigo">
-                                                    Deletar
-                                                </button>
-                                            @endif
-                                        @endauth
-                                    
+                                        <!-- Botões -->                                                                        
                                         @auth
                                             @if (Auth::user()->tipo === 'editor_chefe')
                                                 <button class="btn btn-sm btn-outline-warning"

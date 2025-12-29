@@ -73,11 +73,6 @@
                             </div>
         
                             <div class="mb-3">
-                                <strong>Palavras-chave:</strong>
-                                <span class="text-secondary">{{ $artigo->palavras }}</span>
-                            </div>
-        
-                            <div class="mb-3">
                                 <strong>Coautores:</strong>
                                 <p>{{ $artigo->coautores ?: 'Nenhum' }}</p>
                             </div>

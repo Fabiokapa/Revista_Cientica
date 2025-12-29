@@ -21,7 +21,8 @@
 
             <!-- Content Area -->
             <main class="content-area">
-                
+                <div class="container">
+
                     <!-- Page Header -->
                     <div class="page-header">
                         <div class="d-flex justify-content-between align-items-center">
@@ -64,19 +65,17 @@
                                             @if (Auth::user()->tipo === 'editor_chefe')
                                                     <!-- Botões -->
                                                     <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalEditar{{ $value->id }}">
-                                                        Editar
+                                                        <i class="bi bi-pencil "></i>
                                                     </button>
     
                                                     <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalDeletar{{ $value->id }}">
-                                                        Deletar
+                                                        <i class="bi bi-trash"></i>
                                                     </button>
     
                                                     <a href="{{ route('usuario.show', $value->id) }}"
-                                                        class="btn btn-sm btn-outline-secondary"
-                                                        data-bs-toggle="tooltip"
-                                                        title="Visualizar detalhes do usuário">
-                                                            Visualizar
-                                                        </a>
+                                                        class="btn btn-sm btn-outline-secondary">
+                                                            <i class="bi bi-eye"></i>
+                                                    </a>
                                                 @endif
                                             @endauth
                                         </td>
@@ -202,6 +201,8 @@
                             </tbody>
                         </table>
                     </div>
+                    
+                </div>
             </main>
         </div>
 @endsection

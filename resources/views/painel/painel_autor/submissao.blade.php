@@ -38,22 +38,6 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="palavras" class="form-label">Palavras-chave (separadas por vírgula)</label>
-                                <input type="text" class="form-control" id="palavras" name="palavras" required maxlength="200" value="{{old('palavras')}}">
-                                @error('palavras')
-                                    <span class="text-danger">{{$message}}</span>
-                                @enderror
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="keywords" class="form-label">Keyboards</label>
-                                <input type="text" class="form-control" id="keywords" name="keywords" required maxlength="200" value="{{old('keywords')}}">
-                                @error('keywords')
-                                    <span class="text-danger">{{$message}}</span>
-                                @enderror
-                            </div>
-
-                            <div class="mb-3">
                                 <label for="area" class="form-label">Área Temática</label>
                                 <select class="form-select" id="area" name="area" required>
                                     <option value="">Selecione...</option>

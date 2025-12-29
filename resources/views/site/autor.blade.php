@@ -66,7 +66,11 @@
 <main>
   <div class="auth-wrapper">
       <!-- Lado esquerdo: imagem -->
-      <div class="auth-image"></div>
+      <div class="auth-image">
+          <div class="p-5">  
+            <a href="{{route('site.index')}}"><i class="bi bi-arrow-left text-white"></i></a>
+          </div>
+      </div>
 
       <!-- Lado direito: formulário -->
       <div class="auth-form">
