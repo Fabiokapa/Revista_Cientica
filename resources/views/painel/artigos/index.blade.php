@@ -82,7 +82,7 @@
                                                 <button class="btn btn-sm btn-outline-warning"
                                                         data-bs-toggle="modal"
                                                         data-bs-target="#modalRevisor{{ $value->id }}">
-                                                    Revisor
+                                                        <i class="bi bi-person-plus"></i>
                                                 </button>
                                             @endif
                                         @endauth
@@ -92,7 +92,7 @@
                                                 <button class="btn btn-sm btn-outline-warning"
                                                         data-bs-toggle="modal"
                                                         data-bs-target="#modalEditor{{ $value->id }}">
-                                                    Editor
+                                                        <i class="bi bi-person-plus-fill"></i>
                                                 </button>
                                             @endif
                                         @endauth
@@ -101,7 +101,7 @@
                                             @if (Auth::id() === $value->revisor_id || Auth::user()->tipo === 'editor_chefe' || Auth::id() === $value->editor_id)
                                                 <a href="{{ route('artigos.show', $value->id) }}"
                                                    class="btn btn-sm btn-outline-secondary">
-                                                    Visualizar
+                                                   <i class="bi bi-eye"></i>
                                                 </a>
                                             @endif
                                         @endauth
@@ -109,8 +109,8 @@
                                         @auth
                                             @if (Auth::id() === $value->editor_id || Auth::user()->tipo === 'editor_chefe')
                                                 <a href="{{ route('painel.avaliacao.avaliacao_editor', $value->id) }}"
-                                                class="btn btn-sm btn-outline-warning">
-                                                    Editar artigo
+                                                class="btn btn-sm btn-outline-secondary">
+                                                    <i class="bi bi-pencil"></i>
                                                 </a>
                                             @endif
                                         @endauth

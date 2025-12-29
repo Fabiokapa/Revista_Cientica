@@ -80,23 +80,14 @@
                                     </div>
         
                                     <div class="mb-3">
-                                        <strong>Resumo:</strong>
+                                        <strong>Resumo</strong>
                                         <p class="text-muted mt-2">{{ $artigo->resumo }}</p>
-                                    </div>
-        
-                                    <div class="mb-3">
-                                        <strong>Palavras-chave:</strong>
-                                        <span class="text-secondary">{{ $artigo->palavras }}</span>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <strong>Keywords:</strong>
-                                        <span class="text-secondary">{{ $artigo->keywords }}</span>
                                     </div>
 
                                     <div class="row mb-3">
                                         <div class="col-md-6">
-                                            <strong>Originalidade:</strong>
+                                            <strong>Originalidade</strong>
+                                            <br/>
                                             @if($artigo->originalidade == 1)
                                                 Sim
                                             @elseif($artigo->originalidade == 0)
@@ -107,7 +98,7 @@
                                         </div>
             
                                         <div class="col-md-6">
-                                            <strong>Agradecimento:</strong>
+                                            <strong>Agradecimento</strong>
                                             <p>
                                                 {{ $artigo->agradecimento ?? 'Nenhum' }}
                                             </p>
@@ -116,26 +107,19 @@
         
                                     <div class="row mb-3">
                                         <div class="col-md-6">
-                                            <strong>Coautores:</strong>
+                                            <strong>Coautores</strong>
                                             <p>{{ $artigo->coautores ?: 'Nenhum' }}</p>
-                                        </div>
-            
-                                        <div class="col-md-6">
-                                            <strong>Referencias:</strong>
-                                            <p>
-                                                {{ $artigo->referencias ?? 'Nenhum' }}
-                                            </p>
                                         </div>
                                     </div>
 
                                     <div class="row mb-3">
                                         <div class="col-md-6">
-                                            <strong>Revisor:</strong>
+                                            <strong>Revisor</strong>
                                             <p>{{ $revisor_cientifico->name ?? 'Nenhum' }}</p>
                                         </div>
             
                                         <div class="col-md-6">
-                                            <strong>Editor:</strong>
+                                            <strong>Editor</strong>
                                             <p>
                                                 {{ $editor_cientifico->name ?? 'Nenhum' }}
                                             </p>
@@ -144,12 +128,12 @@
 
                                     <div class="row mb-3">
                                         <div class="col-md-6">
-                                            <strong>Artigos Revisado:</strong>
+                                            <strong>Artigos Revisado</strong>
                                             <p>{{ $artigo->artigos_revisado ?? 'Não' }}</p>
                                         </div>
             
                                         <div class="col-md-6">
-                                            <strong>Data Submissão:</strong>
+                                            <strong>Data Submissão</strong>
                                             <p>
                                                 {{ $artigo->data_submissao ?? 'Nenhum' }}
                                             </p>

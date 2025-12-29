@@ -35,8 +35,6 @@
                             <thead class="table-light">
                             <tr>
                                 <th>Nome artigo</th>
-                                <th>Veredito revisor</th>
-                                <th>Veredito editor</th>
                                 <th>Status</th>
                                 <th>Criterio de relevancia</th>
                                 <th>Acções</th>
@@ -47,21 +45,19 @@
                                 @foreach ($avaliacao as $key => $value)
                                     <tr>
                                         <td>{{ $value->artigo->titulo }}</td>
-                                        <td>{{ $value->veredito_revisor }}</td>
-                                        <td>{{ $value->veredito_editor }}</td>
                                         <td>{{ $value->status }}</td>
                                         <td>{{ $value->criterio_relevancia ?? 'N/A' }}</td>
                                         <td>
                                             <!-- Botões -->
                                             @auth
                                                 @if (Auth::user()->tipo === 'editor_chefe' || Auth::user()->tipo === 'editor')
-                                                    <a href="{{ route('painel.avaliacao.avaliacao_editor', $value->id) }}"  class="btn btn-sm btn-outline-danger"> Decisões editoriais</a>
+                                                    <a href="{{ route('painel.avaliacao.avaliacao_editor', $value->id) }}"  class="btn btn-sm btn-outline-danger"> <i class="bi bi-clipboard2-check"></i></a>
                                                 @endif
                                             @endauth
                                             
                                             @auth
                                                 @if (Auth::user()->tipo === 'editor_chefe')
-                                                    <a href="{{route('painel.avaliacao.avaliacao_edtor_chefe', $value->artigo->id)}}" class="btn btn-sm btn-outline-warning">Finalizar</a>
+                                                    <a href="{{route('painel.avaliacao.avaliacao_edtor_chefe', $value->artigo->id)}}" class="btn btn-sm btn-outline-warning"><i class="bi bi-check2-square"></i></a>
                                                 @endif
                                             @endauth
                                         </td>

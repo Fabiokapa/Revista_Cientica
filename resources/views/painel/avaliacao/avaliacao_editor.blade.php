@@ -68,57 +68,9 @@
                                 </div>
 
                                 <div class="mb-3">
-                                    <label for="introducao" class="form-label">Introducao</label>
-                                    <input type="text" class="form-control" id="introducao" name="introducao" required>
+                                    <label for="introducao" class="form-label">Introdução</label>
+                                    <textarea name="introducao" class="form-control" id="" cols="30" rows="10" required></textarea>
                                     @error('introducao')
-                                        <span class="text-danger">{{$message}}</span>
-                                    @enderror
-                                </div>
-
-                                <div class="mb-3">
-                                    <label for="metodos" class="form-label">Metodos</label>
-                                    <input type="text" class="form-control" id="metodos" name="metodos" required>
-                                    @error('metodos')
-                                        <span class="text-danger">{{$message}}</span>
-                                    @enderror
-                                </div>
-
-                                <div class="mb-3">
-                                    <label for="resultados" class="form-label">Resultados</label>
-                                    <input type="text" class="form-control" id="resultados" name="resultados" required>
-                                    @error('resultados')
-                                        <span class="text-danger">{{$message}}</span>
-                                    @enderror
-                                </div>
-
-                                <div class="mb-3">
-                                    <label for="discussao" class="form-label">Discussao</label>
-                                    <input type="text" class="form-control" id="discussao" name="discussao" required>
-                                    @error('discussao')
-                                        <span class="text-danger">{{$message}}</span>
-                                    @enderror
-                                </div>
-
-                                <div class="mb-3">
-                                    <label for="consideracoes_finais" class="form-label">Consideracoes Finais</label>
-                                    <input type="text" class="form-control" id="consideracoes_finais" name="consideracoes_finais" required>
-                                    @error('consideracoes_finais')
-                                        <span class="text-danger">{{$message}}</span>
-                                    @enderror
-                                </div>
-
-                                <div class="mb-3">
-                                    <label for="agradecimentos" class="form-label">Agradecimentos</label>
-                                    <input type="text" class="form-control" id="agradecimentos" name="agradecimentos" required>
-                                    @error('agradecimentos')
-                                        <span class="text-danger">{{$message}}</span>
-                                    @enderror
-                                </div>
-
-                                <div class="mb-3">
-                                    <label for="referencias" class="form-label">Referencias</label>
-                                    <input type="text" class="form-control" id="referencias" name="referencias" required>
-                                    @error('referencias')
                                         <span class="text-danger">{{$message}}</span>
                                     @enderror
                                 </div>

@@ -185,12 +185,6 @@ class AvaliacaoController extends Controller
             'artigo_revisado' => 'nullable|file|mimes:pdf,doc,docx|max:5000', // até 5MB
             'edicao_id' => 'required|exists:edicoes,id',
             'introducao' => 'nullable|string',
-            'metodos' => 'nullable|string',
-            'resultados' => 'nullable|string',
-            'discussao' => 'nullable|string',
-            'consideracoes_finais' => 'nullable|string',
-            'agradecimentos' => 'nullable|string',
-            'referencias' => 'nullable|string',
             'artigo_id' => 'required|exists:artigos,id',
         ]);
 
@@ -200,12 +194,6 @@ class AvaliacaoController extends Controller
             $artigo = Artigo::findOrFail($request->artigo_id);
             $artigo->edicao_id = $request->edicao_id;
             $artigo->introducao = $request->introducao;
-            $artigo->metodos = $request->metodos;
-            $artigo->resultados = $request->resultados;
-            $artigo->discussao = $request->discussao;
-            $artigo->consideracoes_finais = $request->consideracoes_finais;
-            $artigo->agradecimentos = $request->agradecimentos;
-            $artigo->referencias = $request->referencias;
             $artigo->status = 'editado';
 
             // Se houver upload de arquivo, salva e atualiza no artigo

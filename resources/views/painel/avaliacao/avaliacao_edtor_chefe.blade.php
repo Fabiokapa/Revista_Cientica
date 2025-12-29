@@ -11,12 +11,15 @@
             @include('components.topbar_app')
 
 
+            <br>
+
+
             <!-- Alertas -->
             @include('components.alert')
 
         <!-- Content Area -->
         <main class="content-area">
-            <section class="py-4">
+            <section>
                 <div class="container">
                     <!-- Page Header -->
                     <div class="page-header">
