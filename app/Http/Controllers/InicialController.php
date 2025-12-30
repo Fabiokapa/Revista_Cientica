@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Edicao;
-use App\Models\Autor;
+use App\Models\Indexador;
 use App\Models\Revista;
 use App\Models\Artigo;
 use App\Models\User;
@@ -32,7 +32,10 @@ class InicialController extends Controller
                 ->get();
         }
 
-        return view('site.index', compact('edicaoAtual', 'revsita', 'artigos', 'edicoes'));
+        // Busca todos os indexadores
+        $indexadores = Indexador::all();
+
+        return view('site.index', compact('edicaoAtual', 'revsita', 'artigos', 'edicoes', 'indexadores'));
     }
 
     public function edicoes()

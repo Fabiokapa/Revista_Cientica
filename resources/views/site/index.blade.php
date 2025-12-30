@@ -144,6 +144,25 @@
                 </div>
             </div>
         </section>
+
+        <!-- Destaques: Todos os indexadores -->
+        <section id="destaques-artigos" class="section">
+            <div class="container">
+                <h3 class="mb-4">Indexadores</h3>
+        
+                <div class="row g-4" id="destaque-item-artigos">
+                     @foreach ($indexadores as $indexador)
+                     <div class="col-md-6 col-lg-4">
+                        <div class="card shadow-sm animate__animated animate__fadeInUp">
+                            <div>
+                                <img src="{{ asset('storage/'.$indexador->logo) }}" alt="{{$indexador->nome}}" style="width: 100%; height: 200px; object-fit: cover;">
+                            </div>
+                        </div>
+                    </div>  
+                     @endforeach                  
+                </div>
+            </div>
+        </section>
     </main>
 
     @include('components.footer')

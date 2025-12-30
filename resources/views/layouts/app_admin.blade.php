@@ -53,11 +53,14 @@
     @yield('admin_detalhes_artigo')
     @yield('admin_detalhes_autor')
     @yield('admin_create_autor')
-    @yield('admin_usuarios')
+    @yield('admin_autores')
     @yield('dashboard')
     @yield('avaliacao_editor')
     @yield('detalhes_avaliacao_artigo')
     @yield('admin_detalhes_usuario')
+
+    <!-- Indexadores -->
+    @yield('indexadores')
 
     <!-- Painel de autor -->
     @yield('autor_dashboard')

@@ -17,8 +17,8 @@ use App\Http\Controllers\{
     SubmissaoController,
     PainelAutorController,
     NotificacoesController,
-    ContatoController
-
+    ContatoController,
+    IndexadorController
 };
 
 Route::get('/', function () {
@@ -163,6 +163,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+
+
     /*
     |--------------------------------------------------------------------------
     | Rotas de usuarios
@@ -176,6 +178,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/usuario/{id}', [UsuarioController::class, 'destroy'])->name('usuario.destroy')->middleware('check.tipo:editor_chefe');
 
 
+
+
     /*
     |--------------------------------------------------------------------------
     | Rotas configuração de revista
@@ -184,6 +188,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/painel/revista', [revistaController::class, 'index'])->name('painel.revista.index');
     Route::get('/painel/revista/registrar', [revistaController::class, 'create'])->name('painel.revista.form')->middleware('check.tipo:editor_chefe');
     Route::post('/revista', [revistaController::class, 'store'])->name('revista.store')->middleware('check.tipo:editor_chefe');
+
+
 
 
     /*
@@ -199,6 +205,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/edicoes/{id}', [EdicaoController::class, 'destroy'])->name('edicoes.destroy')->middleware('check.tipo:editor_chefe');
 
 
+
+
     /*
     |--------------------------------------------------------------------------
     | Rotas de revisores
@@ -209,6 +217,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/revisores', [RevisorController::class, 'store'])->name('revisores.store')->middleware('check.tipo:editor_chefe');
     Route::put('/revisores/{id}', [RevisorController::class, 'update'])->name('revisores.update')->middleware('check.tipo:editor_chefe');
     Route::delete('/revisores/{id}', [RevisorController::class, 'destroy'])->name('revisores.destroy')->middleware('check.tipo:editor_chefe');
+
+
 
 
     /*
@@ -227,19 +237,31 @@ Route::middleware('auth')->group(function () {
     Route::delete('/autor/{id}', [AutorController::class, 'destroy'])->name('autor.destroy')->middleware('check.tipo:editor_chefe');
 
 
+
+
     /*
     |--------------------------------------------------------------------------
     | Rotas de  artigos
     |--------------------------------------------------------------------------
     */
+
     Route::put('/artigos/{id}', [ArtigoController::class, 'update'])->name('artigos.update');
+
     Route::get('/painel/artigos', [ArtigoController::class, 'index'])->name('artigos.index');
+
     Route::post('/painel/artigo/registrar', [ArtigoController::class, 'create'])->name('artigos.create');
+
     Route::post('/atribuir-revisor/artigos/{id}', [ArtigoController::class, 'atribuirRevisor'])->name('artigos.atribuirRevisor');
+
     Route::post('/atribuir-editor/artigos/{id}', [ArtigoController::class, 'atribuirEditor'])->name('artigos.atribuirEditor');
+
     Route::get('/artigos/{id}/detalhes', [ArtigoController::class, 'show'])->name('artigos.show');
+
     Route::get('/artigos/{id}/editar', [ArtigoController::class, 'edit'])->name('artigos.edit');
+
     Route::delete('/artigos/{id}', [ArtigoController::class, 'destroy'])->name('artigos.destroy');
+
+
 
 
     /*
@@ -247,7 +269,9 @@ Route::middleware('auth')->group(function () {
     | Rotas de avaliação
     |--------------------------------------------------------------------------
     */
+
     Route::prefix('painel')->group(function () {
+
         Route::get('/todas_avaliacoes', [AvaliacaoController::class, 'index'])
         ->name('painel.avaliacao.index');
 
@@ -292,8 +316,21 @@ Route::middleware('auth')->group(function () {
 
 
     Route::post('/notificacoes/ler-todas', [NotificacoesController::class, 'marcarTodasComoLidas'])
-        ->name('notificacoes.lerTodas')
-        ->middleware('auth');
+        ->name('notificacoes.lerTodas')->middleware('auth');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Rotas de indexadores
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/indexadores', [IndexadorController::class, 'index'])->name('painel.indexadores.index')->middleware('check.tipo:editor_chefe');
+    Route::get('/indexadores/registar', [IndexadorController::class, 'create'])->name('painel.indexadores.create')->middleware('check.tipo:editor_chefe');
+    Route::post('/indexadores', [IndexadorController::class, 'store'])->name('indexadores.store')->middleware('check.tipo:editor_chefe');
+    Route::put('/indexadores/{id}', [IndexadorController::class, 'update'])->name('indexadores.update')->middleware('check.tipo:editor_chefe');
+    Route::delete('/indexadores/{id}', [IndexadorController::class, 'destroy'])->name('indexadores.destroy')->middleware('check.tipo:editor_chefe');
+
 });
 
 require __DIR__.'/auth.php';

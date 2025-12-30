@@ -180,6 +180,36 @@
                 @endif
             @endauth
 
+            <!-- Indexadores -->
+            @auth
+                @if (Auth::user()->tipo === 'editor_chefe')
+                    <li class="nav-item">
+                        <a class="nav-link accordion-toggle {{ request()->routeIs('painel.indexadores.*') ? '' : 'collapsed' }}"
+                            data-bs-toggle="collapse"
+                            href="#indexadoresMenu"
+                            aria-expanded="{{ request()->routeIs('painel.indexadores.*') ? 'true' : 'false' }}">
+                            <i class="bi bi-clipboard-check"></i>
+                            Indexadores
+                            <i class="bi bi-chevron-down ms-auto"></i>
+                        </a>
+
+                        <div class="collapse nav-collapse {{ request()->routeIs('painel.indexadores.*') ? 'show' : '' }}"
+                            id="indexadoresMenu" data-bs-parent=".sidebar-nav">
+                            <a class="nav-link {{ request()->routeIs('painel.indexadores.index') ? 'active' : '' }}"
+                                href="{{ route('painel.indexadores.index') }}">
+                                <i class="bi bi-list-ul"></i>
+                                Todos os indexadores
+                            </a>
+                            <a class="nav-link {{ request()->routeIs('painel.indexadores.create') ? 'active' : '' }}"
+                                href="{{ route('painel.indexadores.create') }}">
+                                <i class="bi bi-clock-history"></i>
+                                Novo indexador
+                            </a>
+                        </div>
+                    </li>
+                @endif
+            @endauth
+
         </ul>
     </div>
 

@@ -1,5 +1,5 @@
 @extends('layouts.app_admin')
-@section('admin_usuarios')
+@section('admin_autores')
 
     <!-- Sidebar -->
     @include('components.sidebar')
