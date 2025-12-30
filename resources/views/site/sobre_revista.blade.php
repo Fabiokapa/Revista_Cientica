@@ -16,6 +16,11 @@
             pensamento crítico, consolidando-se como um espaço de excelência e vanguarda na
             publicação de trabalhos académicos de impacto local e internacional.</p>
 
+            <p><strong style="color: #011835;">Valores:</strong>
+               Rigor científico Ética e integridade Excelência académica Independência intelectual Multidisciplinaridade
+                Inclusão e diversidade Responsabilidade social Transparência Acesso ao conhecimento.
+            </p>
+
             <p><strong style="color: #011835;">Escopo:</strong> A Revista Científica publica artigos originais, revisões, relatos de caso e comunicações breves nas áreas de Ciências Exactas, Humanas, Biológicas e Sociais.</p>
 
             <p><strong style="color: #011835;">Política Editorial:</strong> Todos os artigos são avaliados por pares em sistema duplo-cego. A revista adota política de acesso aberto e não cobra taxas de submissão ou publicação.</p>
