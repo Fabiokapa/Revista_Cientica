@@ -5,6 +5,8 @@
     <section class="section">
         <div class="container">
           
+          @include('components.alert')
+
             <h2 class="mb-4" style="color: #ffbb70;">Contato</h2>
         
             <div class="row">

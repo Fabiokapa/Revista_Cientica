@@ -30,7 +30,7 @@ class ContatoController extends Controller
         try {
 
             Contato::create($request->all());
-            return redirect()->back()->with('success', 'Mensagem enviada com sucesso!');
+            return redirect()->back()->with('success', 'Mensagem enviada com sucesso, em breve entraremos em contato!');
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Erro ao enviar mensagem: ' . $e->getMessage());
         }
