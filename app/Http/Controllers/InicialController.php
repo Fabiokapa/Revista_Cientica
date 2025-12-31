@@ -72,7 +72,7 @@ class InicialController extends Controller
     public function equipa_editoral()
     {
         //Busca os usuarios
-        $usuarios = User::where('tipo', '!=', 'equipa_tecnica')->get();
+        $usuarios = User::whereNotIn('tipo', ['equipa_tecnica', 'editor_chefe'])->get();
 
         //Busca o editor chefe
         $editor_chefe = User::where('tipo', 'editor_chefe')->get();
@@ -140,10 +140,6 @@ class InicialController extends Controller
 
         if ($request->filled('autor')) {
             $query->where('autor', 'like', '%' . $request->autor . '%');
-        }
-
-        if ($request->filled('palavra')) {
-            $query->where('palavras', 'like', '%' . $request->palavras . '%');
         }
 
         if ($request->filled('ano')) {

@@ -4,7 +4,6 @@
         <section class="section">
             <div class="container">
                 <h2 class="mb-4">Indexação e Métricas</h2>
-                <h4>Indexadores</h4>
                 <p>
                     <span class="badge bg-success badge-indexador">Latindex</span>
                     <span class="badge bg-primary badge-indexador">DOAJ</span>
@@ -48,4 +47,14 @@
             </div>
         </section>
   </main>
+
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+
 @endsection
