@@ -73,7 +73,27 @@ class IndexadorController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $request->validate([
+            'nome' => 'required|string|max:255',
+            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
+
+        try {
+            $indexador = Indexador::findOrFail($id);
+
+            $indexador->nome = $request->nome;
+
+            if ($request->hasFile('logo')) {
+                $logoPath = $request->file('logo')->store('logos', 'public');
+                $indexador->logo = $logoPath;
+            }
+
+            $indexador->save();
+
+            return redirect()->route('painel.indexadores.index')->with('success', 'Indexador actualizado com sucesso!');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Erro ao atualizar indexador: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -81,6 +101,14 @@ class IndexadorController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        try {
+            $indexador = Indexador::findOrFail($id);
+
+            $indexador->delete();
+
+            return redirect()->route('painel.indexadores.index')->with('success', 'Indexador removido com sucesso!');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Erro ao remover indexador: ' . $e->getMessage());
+        }
     }
 }

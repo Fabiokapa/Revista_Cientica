@@ -17,7 +17,7 @@
 
                             N{{ $edicaoAtual->numero ?? '..' }}, 
 
-                            {{ $edicaoAtual->ano ?? '..' }}
+                             {{ $edicaoAtual->ano ?? '..' }}
                         </h1>
                         
                           <nav aria-label="breadcrumb"><p style="color: #011835;">Revista Científica Multidisciplinar que promove a divulgação do conhecimento académico e científico.</p></nav>
@@ -28,7 +28,7 @@
                       <ul class="list-group mb-4" id="edicao-artigos">
                           <li class="list-group-item">
                               @foreach ($artigos as $artigo)
-                                <strong>Artigo: </strong>{{ $artigo->titulo}}<br>
+                                    <strong>Artigo: </strong>{{ $artigo->titulo}}<br>
                               @endforeach
                           </li>
                       </ul>
@@ -119,13 +119,13 @@
         
                     <div class="col-md-6 col-lg-4">
                         <div class="card h-100 shadow-sm border-success animate__animated animate__fadeInUp animate__delay-1s">
-                        <div class="card-body">
-                                <span class="badge bg-success mb-2">Mais Citado</span>
-                                <h5 class="card-title">Outro Título de Artigo</h5>
-                                <p class="card-text"><strong>Autores:</strong> Carlos Souza, Ana Lima</p>
-                                <p class="card-text"><strong>Acessos:</strong> 1.800 | <strong>Citações:</strong> 60</p>
-                                <a href="#" class="btn btn-outline-success">Ler Artigo</a>
-                        </div>
+                            <div class="card-body">
+                                    <span class="badge bg-success mb-2">Mais Citado</span>
+                                    <h5 class="card-title">Outro Título de Artigo</h5>
+                                    <p class="card-text"><strong>Autores:</strong> Carlos Souza, Ana Lima</p>
+                                    <p class="card-text"><strong>Acessos:</strong> 1.800 | <strong>Citações:</strong> 60</p>
+                                    <a href="#" class="btn btn-outline-success">Ler Artigo</a>
+                            </div>
                         </div>
                     </div>
         
@@ -149,22 +149,22 @@
         <section id="destaques-artigos" class="section">
             <div class="container">
                 <h3 class="mb-4">Indexadores</h3>
-        
-                <div class="row g-4" id="destaque-item-artigos">
-                     @foreach ($indexadores as $indexador)
-                     <div class="col-md-6 col-lg-4">
-                        <div class="card shadow-sm animate__animated animate__fadeInUp">
-                            <div>
-                                <img src="{{ asset('storage/'.$indexador->logo) }}" alt="{{$indexador->nome}}" style="width: 100%; height: 200px; object-fit: cover;">
-                            </div>
-                        </div>
-                    </div>  
-                     @endforeach                  
+                <div class="container">
+                    <p>
+                        <span class="badge bg-success badge-indexador">Latindex</span>
+                        <span class="badge bg-primary badge-indexador">DOAJ</span>
+                        <span class="badge bg-warning text-dark badge-indexador">Google Scholar</span>
+                        <span class="badge bg-info text-dark badge-indexador">Redalyc</span>
+                        <span class="badge bg-secondary badge-indexador">ROAD</span>
+                        <span class="badge bg-danger badge-indexador">CrossRef</span>
+                        <span class="badge bg-danger badge-indexador">Angoindex</span>
+                        @foreach ($indexadores as $indexador) 
+                            <span class="badge bg-info text-dark badge-indexador">{{$indexador->nome}}</span>
+                        @endforeach
+                    </p>
                 </div>
             </div>
         </section>
     </main>
-
-    @include('components.footer')
     
 @endsection

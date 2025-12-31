@@ -14,7 +14,7 @@
   
   <main class="main">
     <section class="section">
-        <div class="container conteiner-edicoes">
+        <div class="container">
           
           <!-- Informações da Edição -->
           <div class="text-center mb-5">
@@ -65,7 +65,5 @@
         </div>
     </section>
   </main>
-
-  @include('components.footer')
 </body>
 </html>

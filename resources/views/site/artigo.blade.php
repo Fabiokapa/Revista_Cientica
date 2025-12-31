@@ -67,10 +67,12 @@
 
       <!-- Scroll Top -->
     <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
-
-    @include('components.footer')
     
 </body>
+
+  <!-- Main JS File -->
+  <script src="{{asset('assets/js/main.js')}}"></script>
+
 </html>
 
 

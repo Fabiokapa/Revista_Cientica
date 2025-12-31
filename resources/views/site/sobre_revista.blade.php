@@ -41,5 +41,4 @@
     <br/>
     <br/>
 
-    @include('components.footer')
 @endsection

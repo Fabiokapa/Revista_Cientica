@@ -3,7 +3,7 @@
 @section('edicoes')
     <main class="main">
             <section class="section">
-                <div class="container conteiner-edicoes">
+                <div class="container" data-aos="fade-up" data-aos-delay="100">
                     <h2 class="mb-4" style="color: #ffbb70;">Edições da revista</h2>
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb bg-transparent p-0 mb-4">
@@ -74,5 +74,4 @@
                 </div>
             </section>
     </main>
-    @include('components.footer')
 @endsection

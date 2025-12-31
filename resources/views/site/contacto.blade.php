@@ -3,7 +3,7 @@
 @section('contacto')
   <main class="main">
     <section class="section">
-        <div class="container">
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
           
           @include('components.alert')
 
@@ -59,6 +59,4 @@
         </div>
     </section>
   </main>
-
-    @include('components.footer')
 @endsection

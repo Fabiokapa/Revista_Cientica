@@ -3,7 +3,7 @@
 @section('equipa_editoral')
     <main class="main">
         <section class="section">
-            <div class="container conteiner-equipe">
+            <div class="container" data-aos="fade-up" data-aos-delay="100">
                 <h2 class="mb-4" style="color: #ffbb70;">Equipa editorial</h2>
                 <div class="row mb-5">
                     @foreach ($editor_chefe as $chefe)
@@ -86,5 +86,4 @@
             </div>
         </section>
     </main>
-    @include('components.footer')
 @endsection
