@@ -28,7 +28,7 @@
                       <ul class="list-group mb-4" id="edicao-artigos">
                           <li class="list-group-item">
                               @foreach ($artigos as $artigo)
-                                <strong>Artigo {{ $artigo->id}}: </strong>{{ $artigo->titulo}}<br>
+                                <strong>Artigo: </strong>{{ $artigo->titulo}}<br>
                               @endforeach
                           </li>
                       </ul>
