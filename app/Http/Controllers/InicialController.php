@@ -47,7 +47,9 @@ class InicialController extends Controller
 
     public function indexacao_metricas()
     {
-        return view('site.indexacacao_metricas');
+        // Busca todos os indexadores
+        $indexadores = Indexador::all();
+        return view('site.indexacacao_metricas', compact('indexadores'));
     }
 
     public function edicao($id)

@@ -113,7 +113,7 @@ class ArtigoController extends Controller
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('error', 'Ocorreu um erro ao salvar os dados. Verifique os campos e tente novamente.');
+                ->with('error', 'Erro ao cadastrar artigo: ' . $e->getMessage());
 
             /* Log de erro  */
             Log::error('Erro ao cadastrar autor', [
