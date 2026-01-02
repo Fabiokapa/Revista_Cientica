@@ -17,10 +17,9 @@ return new class extends Migration
             $table->foreignId('edicao_id')->nullable()->constrained('edicoes')->onDelete('cascade');
             $table->foreignId('revisor_id')->nullable()->constrained('users')->onDelete('cascade');
             $table->foreignId('editor_id')->nullable()->constrained('users')->onDelete('cascade');
+            $table->foreignId('revisor_externo_id')->nullable()->constrained('users')->onDelete('cascade');
             $table->string('titulo');
             $table->text('resumo');
-            $table->string('palavras');
-            $table->string('keywords')->nullable();
             $table->string('area');
             $table->string('autor_nome');
             $table->string('autor_email');
@@ -32,14 +31,8 @@ return new class extends Migration
             $table->boolean('originalidade')->default(false);
             $table->date('data_submissao')->nullable();
             $table->date('data_publicacao')->nullable();
-            $table->enum('status', ['Aceito', 'Avaliação', 'Rejeitado', 'Publicado', 'submetido', 'revisão', 'revisado', 'editado']);
+            $table->enum('status', ['Aceito', 'Avaliação', 'Rejeitado', 'Publicado', 'submetido', 'revisão', 'revisado', 'editado', 'aprovado']);
             $table->text('introducao')->nullable();
-            $table->text('metodos')->nullable();
-            $table->text('resultados')->nullable();
-            $table->text('discussao')->nullable();
-            $table->text('consideracoes_finais')->nullable();
-            $table->text('agradecimentos')->nullable();
-            $table->text('referencias')->nullable();
             $table->timestamps();
         });
     }

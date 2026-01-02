@@ -19,7 +19,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <h2 class="page-title">Adicionar usuário</h2>
-                                <p class="page-subtitle">Registre as informações da edição</p>
+                                <p class="page-subtitle">Registe as informações da edição</p>
                             </div>
                             <a href="{{route('painel.usuario.index')}}" class="btn-custom">
                                 <i class="bi bi-eye"></i>
@@ -50,13 +50,14 @@
                                 
                                     <div class="mb-3">
                                         <label for="tipo" class="form-label">Tipo usuário*</label>
-                                        <select id="tipo" name="tipo" class="form-select" value="{{ old('tipo') }}" required>
+                                        <select id="tipo" name="tipo" class="form-control" value="{{ old('tipo') }}" required>
                                             <option value="">-- Selecione --</option>
                                             <option value="editor">Editor Científico</option>
-                                            <option value="autor">autor</option>
+                                            <option value="autor">Autor</option>
                                             <option value="revisor">Revisor Científico</option>
+                                            <option value="revisor_externo">Revisor Externo</option>
                                             <option value="equipa_tecnica">Equipa Técnica</option>
-                                            <option value="editor_chefe">editor_chefe</option>
+                                            <option value="editor_chefe">Editor Chefe</option>
                                         </select>
                                         @error('tipo')
                                             <span class="text-danger">{{$message}}</span>
@@ -82,7 +83,7 @@
 
                                     <div class="mb-3">
                                         <label for="universidade" class="form-label">Universidade</label>
-                                        <input type="text" class="form-control" id="universidade" value="{{ old('universidade') }}" name="universidade">
+                                        <input type="text" class="form-control" id="universidade" name="universidade">
                                         @error('universidade')
                                             <span class="text-danger">{{$message}}</span>
                                         @enderror
@@ -90,7 +91,7 @@
 
                                     <div class="mb-3">
                                         <label for="password" class="form-label">Senha *</label>
-                                        <input type="password" class="form-control" id="password" value="{{ old('password') }}" name="password" required>
+                                        <input type="password" class="form-control" id="password" name="password" required>
                                         @error('password')
                                             <span class="text-danger">{{$message}}</span>
                                         @enderror
@@ -98,7 +99,7 @@
 
                                     <div class="mb-3">
                                         <label for="password_confirmation" class="form-label">Confirmar senha *</label>
-                                        <input type="password" class="form-control" id="password_confirmation"  value="{{ old('password_confirmation') }}" name="password_confirmation" required>
+                                        <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" required>
                                         @error('password_confirmation')
                                             <span class="text-danger">{{$message}}</span>
                                         @enderror
@@ -114,7 +115,7 @@
                             </div>
                                 
                             <div class="d-grid">
-                                <button type="submit" class="btn text-white p-2" style="background-color: #011835">Registe</button>
+                                <button type="submit" class="btn text-white p-2" style="background-color: #011835">Registar</button>
                             </div>
                         </form>
                     </div>

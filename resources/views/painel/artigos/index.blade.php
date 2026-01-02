@@ -76,7 +76,20 @@
                                         @endswitch
                                     </td>
                                     <td class="d-flex flex-wrap gap-2">
-                                        <!-- Botões -->                                                                        
+                                        <!-- Botões -->      
+
+                                        <!-- Btn modal  editor externo -->
+                                        @auth
+                                            @if (Auth::user()->tipo === 'editor_chefe')
+                                                <button class="btn btn-sm btn-outline-warning"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#modalRevisor{{ $value->id }}">
+                                                        <i class="bi bi-person-plus"></i>
+                                                </button>
+                                            @endif
+                                        @endauth
+                                        
+                                        <!-- Btn modal  Revisor -->
                                         @auth
                                             @if (Auth::user()->tipo === 'editor_chefe')
                                                 <button class="btn btn-sm btn-outline-warning"
@@ -87,6 +100,7 @@
                                             @endif
                                         @endauth
                                     
+                                        <!-- Btn modal  editor -->
                                         @auth
                                             @if (Auth::user()->tipo === 'editor_chefe')
                                                 <button class="btn btn-sm btn-outline-warning"
@@ -117,36 +131,6 @@
                                     </td>
                                 </tr>
 
-                                <!-- Modal Editar -->
-                                <div class="modal fade" id="modalEditar{{ $value->id }}" tabindex="-1" aria-labelledby="modalEditarLabel{{ $value->id }}" aria-hidden="true">
-                                    <div class="modal-dialog">
-                                        <form action="{{ route('artigos.update', $value->id) }}" method="POST">
-                                            @csrf
-                                            @method('PUT')
-                                            <div class="modal-content">
-                                                <div class="modal-header">
-                                                    <h5 class="modal-title" id="modalEditarLabel{{ $value->id }}">Editar Artigo</h5>
-                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <div class="mb-3">
-                                                        <label>Status</label>
-                                                        <select name="status" class="form-select">
-                                                            <option {{ $value->status == 'Avaliação' ? 'selected' : '' }}>Em Avaliação</option>
-                                                            <option {{ $value->status == 'Aceito' ? 'selected' : '' }}>Aceito</option>
-                                                            <option {{ $value->status == 'Rejeitado' ? 'selected' : '' }}>Rejeitado</option>
-                                                        </select>
-                                                    </div>
-                                                </div>
-                                                <div class="modal-footer">
-                                                    <button type="submit" class="btn btn-primary">Salvar</button>
-                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                                </div>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-
                                 <!-- Modal Deletar -->
                                 <div class="modal fade" id="modalDeletar{{ $value->id }}" tabindex="-1" aria-labelledby="deletarLabel{{ $value->id }}" aria-hidden="true">
                                     <div class="modal-dialog">
@@ -164,6 +148,39 @@
                                                 <div class="modal-footer">
                                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                                                     <button type="submit" class="btn btn-danger">Excluir</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Modal Atribuir Revisor Externo -->
+                                <div class="modal fade" id="modalRevisor{{ $value->id }}" tabindex="-1" aria-labelledby="editarLabel{{ $value->id }}" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title text-white" id="editarLabel{{ $value->id }}">Atribuir Editor Externo</h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            </div>
+
+                                            <form action="{{ route('artigos.atribuirRevisor', $value->id) }}" method="POST">
+                                                @csrf
+                                                <div class="modal-body">
+                                                    <input type="hidden" name="revista_id" value="{{ $value->revista_id }}">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Atribuir Editor Externo</label>
+                                                        <select name="revisor_id" class="form-select">
+                                                            <option value="">-Selecione-</option>
+                                                            <option value="">indefinido</option>
+                                                            @foreach ($revisoresExterno as $revisor)
+                                                                <option value="{{ $revisor->id }}">{{ $revisor->name }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                    <button type="submit" class="btn text-white" style="background-color: #011835">Adicionar</button>
                                                 </div>
                                             </form>
                                         </div>

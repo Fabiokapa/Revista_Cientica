@@ -31,7 +31,7 @@
         <div class="container">
           <h2 class="mb-4" style="color: #ffbb70;">Editorial</h2>
           <p>É com grande satisfação que apresentamos a edição Vol. {{$edicao->volume_numero}}, N. {{$edicao->numero}}, {{$edicao->ano}} da Vanguarda Acadêmica. Nesta edição, reunimos artigos que refletem a diversidade e a excelência da produção acadêmica nacional e internacional.</p>
-          <p>Destacamos {{$edicao->destaque}}.</p>
+          <strong><p>Destacamos {{$edicao->destaque}}.</p></strong>
           <p>Agradecemos aos autores, revisores e à equipa editorial pelo empenho e dedicação. Desejamos a todos uma excelente leitura!</p>
           <p class="mt-4"><strong>Dr. {{$editor_chefe->name}}<br>Editor-Chefe</strong></p>
         </div>

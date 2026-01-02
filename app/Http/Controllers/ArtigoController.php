@@ -17,12 +17,15 @@ use Exception;
 
 class ArtigoController extends Controller
 {
+
+    // Controller listar todos os artigos
     public function index()
     {
         $artigos = Artigo::with('revisor', 'avaliacoes', 'editor')->get();
         $revisores = User::where('tipo', 'revisor')->get();
+        $revisoresExterno = User::where('tipo', 'revisor_externo')->get();
         $editores = User::where('tipo', 'editor')->get();
-        return view('painel.artigos.index', compact('artigos', 'revisores', 'editores'));
+        return view('painel.artigos.index', compact('artigos', 'revisores', 'editores', 'revisoresExterno'));
     }
 
     // Controller criar um novo artigo
@@ -56,6 +59,7 @@ class ArtigoController extends Controller
             $manuscritoPath = $request->file('manuscrito')->store('submissoes/manuscritos', 'public');
             $cartaPath = $request->hasFile('carta') ? $request->file('carta')->store('submissoes/cartas', 'public') : null;
 
+            // Upload dos outros arquivos
             $outrosPaths = [];
             if ($request->hasFile('outros')) {
                 foreach ($request->file('outros') as $arquivo) {
@@ -63,6 +67,7 @@ class ArtigoController extends Controller
                 }
             }
 
+            // Inicialização das variáveis
             $edicao_id = null;
             $revisor_id = null;
 
@@ -125,12 +130,17 @@ class ArtigoController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     */
+    // Controller listar todos os artigos
     public function show($id)
     {
-        $artigo = Artigo::with('autor')->findOrFail($id);
+            // seleciona o artigo
+            $artigo = Artigo::with('autor')->find($id);
+
+            // verifica se o artigo foi encontrado
+            if (!$artigo) {
+                return redirect()
+                    ->route('site.index');
+            }
         
              // seleciona o id do revisor
             $id_revisor = $artigo->revisor_id;
@@ -144,6 +154,7 @@ class ArtigoController extends Controller
         return view('painel.artigos.show', compact('artigo', 'editor_cientifico', 'revisor_cientifico'));
     }
 
+    // Controller para atualizar o status do artigo
     public function update(Request $request, $id)
     {
 
@@ -158,6 +169,7 @@ class ArtigoController extends Controller
         }
     }
 
+    // Controller para excluir o artigo
     public function destroy($id)
     {
         try {
@@ -236,6 +248,7 @@ class ArtigoController extends Controller
             return redirect()->back()->with('error', 'Erro ao atribuir editor: ' . $e->getMessage());
         }
     }
+    
 }
 
 

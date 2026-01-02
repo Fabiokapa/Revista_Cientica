@@ -94,7 +94,8 @@ class InicialController extends Controller
 
     public function sobre()
     {
-        return view('site.sobre_revista');
+        $revista = Revista::first();
+        return view('site.sobre_revista', compact('revista'));
     }
 
     public function normas_autores()

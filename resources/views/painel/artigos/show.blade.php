@@ -110,6 +110,11 @@
                                             <strong>Coautores</strong>
                                             <p>{{ $artigo->coautores ?: 'Nenhum' }}</p>
                                         </div>
+
+                                        <div class="col-md-6">
+                                            <strong>Revisor Externo</strong>
+                                            <p>{{ $artigo->coautores ?: 'Nenhum' }}</p>
+                                        </div>
                                     </div>
 
                                     <div class="row mb-3">

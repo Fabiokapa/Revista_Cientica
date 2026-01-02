@@ -22,7 +22,7 @@ class revistaController extends Controller
     {
         $validated = $request->validate([
             'nome' => 'required|string|max:255',
-            'issn' => 'required|string|max:20',
+            'issn' => 'nullable|string|max:20',
             'area' => 'required|string|max:255',
             'pais' => 'required|string|max:100',
             'periodicidade' => 'required|string|max:100',

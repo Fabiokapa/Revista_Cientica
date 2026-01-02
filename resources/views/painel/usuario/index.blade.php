@@ -27,8 +27,8 @@
                     <div class="page-header">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <h2 class="page-title">Todos os usuários</h2>
-                                <p class="page-subtitle">Gerencie os usuários da revista aqui...</p>
+                                <h2 class="page-title">Todos os utilizadores</h2>
+                                <p class="page-subtitle">Gerencie os utilizadores da revista aqui...</p>
                             </div>
                             @auth
                                 @if (Auth::user()->tipo === 'editor_chefe')
@@ -117,6 +117,7 @@
                                                                 <option value="autor" {{ $value->tipo == 'autor' ? 'selected' : '' }}>autor</option>
                                                                 <option value="revisor" {{ $value->tipo == 'revisor' ? 'selected' : '' }}>revisor</option>
                                                                 <option value="editor" {{ $value->tipo == 'editor' ? 'selected' : '' }}>editor</option>
+                                                                <option value="revisor_externo" {{$value->tipo == 'revisor_externo' ? 'selected' : ''}}>Revisor Externo</option>
                                                                 <option value="editor_chefe" {{ $value->tipo == 'editor_chefe' ? 'selected' : '' }}>editor chefe</option>
                                                                 <option value="equipa_tecnica" {{ $value->tipo == 'equipa_tecnica' ? 'selected' : '' }}>equipa tecnica</option>
                                                                 <option value="admin" {{ $value->tipo == 'admin' ? 'selected' : '' }}>admin</option>
@@ -167,12 +168,12 @@
                                                     </div>
     
                                                     <div class="modal-footer">
-                                                        <button type="submit" class="btn text-white" style="background-color: #011835">Salvar alteração</button>
+                                                        <button type="submit" class="btn text-white" style="background-color: #011835">Salvar</button>
                                                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                                                     </div>
-                                                </div>
+
+                                        </div>                                                </div>
                                             </form>
-                                        </div>
                                     </div>
     
                                     <!-- Modal Deletar -->

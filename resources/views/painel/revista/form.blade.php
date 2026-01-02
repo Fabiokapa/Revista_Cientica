@@ -25,7 +25,7 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h2 class="page-title">Configurar revista</h2>
-                            <p class="page-subtitle">Configure as informações da revista</p>
+                            <p class="page-subtitle">Configure as informações da revista...</p>
                         </div>
                         <a href="{{route('painel.revista.index')}}" class="btn-custom">
                             <i class="bi bi-eye"></i>
@@ -46,8 +46,8 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="issn" class="form-label">Issn</label>
-                                <input type="text" class="form-control" id="issn" name="issn" value="{{ old('issn', $revista->issn) }}" required>
+                                <label for="issn" class="form-label">Issn (caso se aplique)</label>
+                                <input type="text" class="form-control" id="issn" name="issn" value="{{ old('issn', $revista->issn) }}">
                                 @error('issn') <span class="text-danger">{{ $message }}</span> @enderror
                             </div>
 
@@ -78,7 +78,7 @@
 
                         <div class="form-section">
                             <button type="submit" class="btn w-100 text-white" style="background-color: #011835">
-                                {{ $revista->exists ? 'Atualizar' : 'Registe' }}
+                                {{ $revista->exists ? 'Atualizar' : 'Registar' }}
                             </button>
                         </div>
                     </form>

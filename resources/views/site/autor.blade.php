@@ -177,7 +177,7 @@
                   </div>
 
                   <div class="d-grid">
-                      <button type="submit" class="btn text-white" style="background-color: #011835">Cadastrar</button>
+                      <button type="submit" class="btn text-white" style="background-color: #011835">Salvar</button>
                   </div>
               </form>
 

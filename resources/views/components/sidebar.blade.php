@@ -133,7 +133,7 @@
                         <a class="nav-link accordion-toggle {{ request()->routeIs('painel.usuario.*') ? '' : 'collapsed' }}" data-bs-toggle="collapse" href="#usuariosMenu" role="button" 
                         aria-expanded="{{ request()->routeIs('painel.usuario.*') ? 'true' : 'false' }}" aria-controls="usuariosMenu">
                             <i class="bi bi-person-badge"></i>
-                            Usuários
+                            Utilizadores
                             <i class="bi bi-chevron-down ms-auto"></i>
                         </a>
                         <div class="collapse nav-collapse" id="usuariosMenu" data-bs-parent=".sidebar-nav">

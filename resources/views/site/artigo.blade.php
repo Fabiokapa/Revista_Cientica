@@ -25,7 +25,9 @@
 <body>
 
     @include('components.header')
+
     
+
     <main class="main">
         <section class="section">
             <div class="container">
@@ -64,6 +66,8 @@
             </div>
         </section>
     </main>
+
+    @include('components.footer')
 
       <!-- Scroll Top -->
     <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>

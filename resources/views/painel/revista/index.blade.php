@@ -41,7 +41,7 @@
                                 </div>
                                 <div class="card-body-custom">
                                     <div class="mb-3">
-                                        <span class="info-label">ISSN</span>
+                                        <span class="info-label">ISSN (caso de aplique)</span>
                                         <div class="info-value">{{ $rev->issn }}</div>
                                     </div>
                                     

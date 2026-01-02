@@ -42,7 +42,7 @@
                             <tr>
                                 <th>Nome</th>
                                 <th>Email</th>
-                                <th>Instituição</th>
+                                <th>Status</th>
                                 <th>Acções</th>
                             </tr>
                         </thead>
@@ -56,7 +56,7 @@
                                         @if ($value->ativo == '1')
                                             <p class="badge bg-success status-badge">Activo</p>
                                         @else
-                                            <p class="badge bg-success status-badge">Inativo</p>
+                                            <p class="badge bg-warning status-badge">Inativo</p>
                                         @endif
                                     </td>
                                     <td class="">
@@ -156,7 +156,7 @@
                                                 </div>
 
                                                 <div class="modal-footer">
-                                                    <button type="submit" class="btn text-white" style="background: #011835">Salvar alterações</button>
+                                                    <button type="submit" class="btn text-white" style="background: #011835">Salvar</button>
                                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                                                 </div>
                                             </div>

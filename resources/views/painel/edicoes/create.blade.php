@@ -16,7 +16,7 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <h2 class="page-title">Criar nova edicão</h2>
-                        <p class="page-subtitle">Registre as informações da edição</p>
+                        <p class="page-subtitle">Registre as informações da edição...</p>
                     </div>
                     <a href="{{route('edicoes.index')}}" class="btn-custom">
                         <i class="bi bi-eye"></i>
@@ -114,7 +114,7 @@
                     </div>
 
                     <div class="form-section">
-                        <button type="submit" class="btn w-100 text-white" style="background-color: #011835">Cadastrar</button>
+                        <button type="submit" class="btn w-100 text-white" style="background-color: #011835">Registar</button>
                     </div>
                 </form>
             </div>

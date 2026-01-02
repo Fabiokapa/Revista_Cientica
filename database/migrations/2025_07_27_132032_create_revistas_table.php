@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('revistas', function (Blueprint $table) {
             $table->id();
             $table->string('nome');
-            $table->string('issn')->unique();
+            $table->string('issn')->unique()->nullable();
             $table->string('area');
             $table->string('pais');
             $table->string('periodicidade');
