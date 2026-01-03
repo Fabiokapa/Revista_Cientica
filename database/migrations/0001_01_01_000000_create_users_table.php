@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->enum('tipo', ['autor', 'revisor', 'editor', 'editor_chefe', 'equipa_tecnica'])->default('autor');
+            $table->enum('tipo', ['autor', 'revisor', 'editor', 'editor_chefe', 'equipa_tecnica', 'revisor_externo'])->default('autor');
             $table->boolean('ativo')->default(false);
             $table->string('especialidade');
             $table->string('universidade');

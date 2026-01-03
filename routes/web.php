@@ -255,6 +255,8 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/atribuir-editor/artigos/{id}', [ArtigoController::class, 'atribuirEditor'])->name('artigos.atribuirEditor');
 
+    Route::post('/atribuir-revisor-externo/artigos/{id}', [ArtigoController::class, 'atribuirRevisorExterno'])->name('artigos.atribuirRevisorExterno');
+
     Route::get('/artigos/{id}/detalhes', [ArtigoController::class, 'show'])->name('artigos.show');
 
     Route::get('/artigos/{id}/editar', [ArtigoController::class, 'edit'])->name('artigos.edit');

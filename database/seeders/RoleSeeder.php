@@ -18,5 +18,6 @@ class RoleSeeder extends Seeder
         Role::create(['name' => 'revisor', 'guard_name' => 'web']);
         Role::create(['name' => 'admin', 'guard_name' => 'web']);
         Role::create(['name' => 'editor_chefe', 'guard_name' => 'web']);
+        Role::create(['name' => 'revisor_externo', 'guard_name' => 'web']);
     }
 }

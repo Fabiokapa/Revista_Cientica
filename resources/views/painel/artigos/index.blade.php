@@ -155,21 +155,21 @@
                                 </div>
 
                                 <!-- Modal Atribuir Revisor Externo -->
-                                <div class="modal fade" id="modalRevisor{{ $value->id }}" tabindex="-1" aria-labelledby="editarLabel{{ $value->id }}" aria-hidden="true">
+                                <div class="modal fade" id="modalRevisorExterno{{ $value->id }}" tabindex="-1" aria-labelledby="editarLabel{{ $value->id }}" aria-hidden="true">
                                     <div class="modal-dialog">
                                         <div class="modal-content">
                                             <div class="modal-header">
-                                                <h5 class="modal-title text-white" id="editarLabel{{ $value->id }}">Atribuir Editor Externo</h5>
+                                                <h5 class="modal-title text-white" id="editarLabel{{ $value->id }}">Atribuir Revisor Externo</h5>
                                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                                             </div>
 
-                                            <form action="{{ route('artigos.atribuirRevisor', $value->id) }}" method="POST">
+                                            <form action="{{ route('artigos.atribuirRevisorExterno', $value->id) }}" method="POST">
                                                 @csrf
                                                 <div class="modal-body">
-                                                    <input type="hidden" name="revista_id" value="{{ $value->revista_id }}">
+                                                    <input type="hidden" name="revista_id" value="{{ $value->revisor_externo_id }}">
                                                     <div class="mb-3">
-                                                        <label class="form-label">Atribuir Editor Externo</label>
-                                                        <select name="revisor_id" class="form-select">
+                                                        <label class="form-label">Atribuir Revisor Externo</label>
+                                                        <select name="revisor_externo" class="form-select">
                                                             <option value="">-Selecione-</option>
                                                             <option value="">indefinido</option>
                                                             @foreach ($revisoresExterno as $revisor)

@@ -118,24 +118,6 @@ class AutorController extends Controller
         }
     }
 
-
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Autor $autor)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Autor $autor)
-    {
-        //
-    }
-
     /**
      * Update the specified resource in storage.
      */

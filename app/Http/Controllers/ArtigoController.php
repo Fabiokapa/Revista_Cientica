@@ -44,12 +44,6 @@ class ArtigoController extends Controller
             'outros'         => 'nullable',
             'originalidade'  => 'required|accepted',
             'introducao'    => 'nullable|string',
-            'metodos'       => 'nullable|string',
-            'resultados'    => 'nullable|string',
-            'discussao'     => 'nullable|string',
-            'consideracoes_finais' => 'nullable|string',
-            'agradecimentos' => 'nullable|string',
-            'referencias'   => 'nullable|string',
         ]);
 
         try {
@@ -89,12 +83,6 @@ class ArtigoController extends Controller
                 'edicao_id'     => $edicao_id,
                 'revisor_id'    => $revisor_id,
                 'introducao'    => $request->introducao,
-                'metodos'       => $request->metodos,
-                'resultados'    => $request->resultados,
-                'discussao'     => $request->discussao,
-                'consideracoes_finais' => $request->consideracoes_finais,
-                'agradecimentos' => $request->agradecimentos,
-                'referencias'   => $request->referencias,
             ]);
 
             // Envio de e-mail para confirmação não está a funcionar
@@ -178,6 +166,40 @@ class ArtigoController extends Controller
             return redirect()->back()->with('success', 'Artigo excluído.');
         } catch (\Exception $e) {
             return back()->with('erro', 'Erro ao excluir: ' . $e->getMessage());
+        }
+    }
+
+    public function atribuirRevisorExterno(Request $request, $id){
+        try {
+            $request->validate([
+                'revisor_externo' => 'nullable|exists:users,id',
+            ]);
+
+            dd($request->all());
+
+            $artigo = Artigo::findOrFail($id);
+
+            // Se o usuário escolher "indefinido" ou deixar vazio, remove o revisoreditorexterno
+            $artigo->revisor_externo_id = $request->revisor_externo_id ?: null;;
+            $artigo->save();
+
+            // Enviar e-mail somente se tiver revisor
+            if ($artigo->revisor_externo_id) {
+                Mail::to($artigo->revisor->email)->send(new NotificacaoRevisorMail($artigo));
+
+                // Notificação via sistema Laravel
+                $artigo->revisor->notify(new \App\Notifications\RevisorAtribuido($artigo));
+            }
+
+            if ($request->revisor_id) {
+                return redirect()->back()->with('success', 'Revisor atribuído com sucesso.');
+            } else {
+                return redirect()->back()->with('success', 'Revisor removido com sucesso.');
+            }
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return redirect()->back()->withErrors($e->validator)->withInput();
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Ocorreu um erro ao atribuir o revisor: ' . $e->getMessage());
         }
     }
 
