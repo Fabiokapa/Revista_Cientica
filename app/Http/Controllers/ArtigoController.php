@@ -184,15 +184,9 @@ class ArtigoController extends Controller
 
             $artigo = Artigo::findOrFail($id);
 
-            // Verifica se já tem revisor atribuído
-            if (is_null($artigo->revisor_externo_id)) {
-                return redirect()->back()->with('error', 'Este artigo não foi revisado, deve passar pela revisão primeiro!');
-            }
-
             // Se o usuário escolher "indefinido" ou deixar vazio, remove o revisoreditorexterno
             $artigo->revisor_externo_id = $request->revisor_externo_id ?: null;
             $artigo->save();
-
 
             if ($request->revisor_externo_id) {
                 return redirect()->back()->with('success', 'Revisor Externo atribuído com sucesso.');

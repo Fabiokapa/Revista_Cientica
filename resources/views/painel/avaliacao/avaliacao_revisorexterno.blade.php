@@ -77,9 +77,7 @@
                                         <input type="number" class="form-control" id="nota_final" name="nota_final" min="0" max="10" readonly value="{{ old('nota_final', $avaliacao->nota_final ?? '') }}">
                                     </div>                                
                                     
-                                    @if ($avaliacaoRevisorExterno->status != 'revisao' || $avaliacaoRevisorExterno->status != 'aceito' || $avaliacaoRevisorExterno->status != 'rejeitado')
-                                        <button type="submit" class="btn w-100 text-white" style="background-color: #011835">Enviar</button>
-                                    @endif
+                                    <button type="submit" class="btn w-100 text-white" style="background-color: #011835">Enviar</button>
                                 </form>                                                                
                             </div>
                         </div>

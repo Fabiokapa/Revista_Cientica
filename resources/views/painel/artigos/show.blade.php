@@ -103,8 +103,8 @@
                                         @auth
                                             @if((Auth::user()->tipo === 'editor_chefe' || Auth::user()->tipo === 'revisor_externo'))
                                             <div class="col-md-6">
-                                                <strong>Revisor Interno</strong>
-                                                <p>{{ $revisor_interno->name ?? 'Nenhum' }}</p>
+                                                <strong>Revisor externo</strong>
+                                                <p>{{ $revisor_externo->name ?? 'Nenhum' }}</p>
                                             </div>
                                             @endif
                                         @endauth
