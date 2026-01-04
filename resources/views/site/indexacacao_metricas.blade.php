@@ -3,17 +3,10 @@
   <main class="main">
         <section class="section">
             <div class="container">
-                <h2 class="mb-4">Indexação e Métricas</h2>
+                <h2 class="mb-4" style="color:#ffbb70;">Indexação e Métricas</h2>
                 <p>
-                    <span class="badge bg-success badge-indexador">Latindex</span>
-                    <span class="badge bg-primary badge-indexador">DOAJ</span>
-                    <span class="badge bg-warning text-dark badge-indexador">Google Scholar</span>
-                    <span class="badge bg-info text-dark badge-indexador">Redalyc</span>
-                    <span class="badge bg-secondary badge-indexador">ROAD</span>
-                    <span class="badge bg-danger badge-indexador">CrossRef</span>
                     <span class="badge bg-danger badge-indexador">Angoindex</span>
                 </p>
-                <h4 class="mt-4">Métricas da Revista</h4>
                 <div class="row mb-4">
                     <div class="col-md-3">
                         <div class="metric-box">

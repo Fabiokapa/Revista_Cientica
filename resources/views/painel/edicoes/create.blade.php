@@ -12,7 +12,7 @@
         <!-- Content Area -->
         <main class="content-area">
             <!-- Page Header -->
-            <div class="page-header">
+            <div>
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <h2 class="page-title">Criar nova edicão</h2>

@@ -17,7 +17,7 @@
            <div class="container">
 
                 <!-- Page Header -->
-                <div class="page-header">
+                <div>
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h2 class="page-title">Dados do autor</h2>
@@ -55,7 +55,7 @@
                     <ul>
                         @foreach($autor->artigos as $artigo)
                         <li>
-                            <a href="{{ route('painel.artigo.show', $artigo->id) }}">
+                            <a href="z">
                                 {{ $artigo->titulo }}
                             </a>
                         </li>

@@ -51,3 +51,28 @@
   </main>
 
 @endsection
+
+
+
+                      <!-- informações para editores e revisores -->
+                  @auth
+                    @if((Auth::user()->tipo === 'editor_chefe' || Auth::user()->tipo === 'revisor'))
+                      <div class="row mb-3">
+                          <div class="col-md-6">
+                              <strong>Revisor</strong>
+                              <p>{{ $revisor_cientifico->name ?? 'Nenhum' }}</p>
+                      </div>
+                      @endif
+                  @endauth
+
+                  @auth
+                      @if((Auth::user()->tipo === 'editor_chefe' || Auth::user()->tipo === 'editor'))
+                              <div class="col-md-6">
+                                  <strong>Editor</strong>
+                                  <p>
+                                      {{ $editor_cientifico->name ?? 'Nenhum' }}
+                                  </p>
+                              </div>
+                          </div>
+                      @endif
+                  @endauth

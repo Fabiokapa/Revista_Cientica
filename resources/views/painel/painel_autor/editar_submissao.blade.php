@@ -4,7 +4,6 @@
    <!-- Sidebar -->
    @include('components.sidebar_app')
 
-
     <!-- Main Content -->
     <div class="main-content">
 
@@ -76,13 +75,6 @@
                                             <label for="resumo" class="form-label">Resumo</label>
                                             <textarea class="form-control" id="resumo" name="resumo" rows="4" required maxlength="2000">{{ old('resumo', $artigo->resumo) }}</textarea>
                                             @error('resumo') <span class="text-danger">{{$message}}</span> @enderror
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <label for="palavras" class="form-label">Palavras-chave</label>
-                                            <input type="text" class="form-control" id="palavras" name="palavras"
-                                                value="{{ old('palavras', $artigo->palavras) }}" required maxlength="200">
-                                            @error('palavras') <span class="text-danger">{{$message}}</span> @enderror
                                         </div>
 
                                         <div class="mb-3">

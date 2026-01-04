@@ -19,11 +19,11 @@
         <main class="content-area">
             <div class="container">
                 <!-- Page Header -->
-                <div class="page-header">
+                <div>
                     <div class="d-flex justify-content-between align-items-center">
-                        <div>
+                        <div class="page-header">
                             <h2 class="page-title">Todos os artigos</h2>
-                            <p class="page-subtitle">Gerencie os artigos da revista aqui...</p>
+                            <p class="page-subtitle">Gerencie os artigos da revista aqui</p>
                         </div>
                         @auth
                             @if (Auth::user()->tipo === 'equipa_tecnica')
@@ -46,7 +46,7 @@
                         <tbody>
                             @foreach ($artigos as $key => $value)
                                 <tr>
-                                    <td>{{ $value->titulo }}</td>
+                                    <td><strong>{{ $value->titulo }}</strong></td>
                                     <td>{{ $value->autor_nome }}</td>
                                     <td>
                                         @switch(strtolower($value->status))
@@ -76,32 +76,30 @@
                                         @endswitch
                                     </td>
                                     <td class="d-flex flex-wrap gap-2">
-                                        <!-- Botões -->      
-
-                                        <!-- Btn modal  editor externo -->
-                                        @auth
-                                            @if (Auth::user()->tipo === 'editor_chefe')
-                                                <button class="btn btn-sm btn-outline-warning"
-                                                        data-bs-toggle="modal"
-                                                        data-bs-target="#modalRevisor{{ $value->id }}">
-                                                        <i class="bi bi-person-plus"></i>
-                                                </button>
-                                            @endif
-                                        @endauth
+                                    <!-- Btn modal  editor externo -->
+                                    @auth
+                                        @if (Auth::user()->tipo === 'editor_chefe')
+                                            <button class="btn btn-sm btn-outline-warning"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modalRevisorExterno{{ $value->id }}">
+                                                    <i class="bi bi-person-plus"></i>
+                                            </button>
+                                        @endif
+                                    @endauth
                                         
-                                        <!-- Btn modal  Revisor -->
-                                        @auth
-                                            @if (Auth::user()->tipo === 'editor_chefe')
-                                                <button class="btn btn-sm btn-outline-warning"
-                                                        data-bs-toggle="modal"
-                                                        data-bs-target="#modalRevisor{{ $value->id }}">
-                                                        <i class="bi bi-person-plus"></i>
-                                                </button>
-                                            @endif
-                                        @endauth
+                                    <!-- Btn modal  Revisor -->
+                                    @auth
+                                        @if (Auth::user()->tipo === 'editor_chefe')
+                                            <button class="btn btn-sm btn-outline-warning"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modalRevisor{{ $value->id }}">
+                                                    <i class="bi bi-person-plus"></i>
+                                            </button>
+                                        @endif
+                                    @endauth
                                     
-                                        <!-- Btn modal  editor -->
-                                        @auth
+                                    <!-- Btn modal  editor -->
+                                    @auth
                                             @if (Auth::user()->tipo === 'editor_chefe')
                                                 <button class="btn btn-sm btn-outline-warning"
                                                         data-bs-toggle="modal"
@@ -109,25 +107,34 @@
                                                         <i class="bi bi-person-plus-fill"></i>
                                                 </button>
                                             @endif
-                                        @endauth
+                                    @endauth
                                     
-                                        @auth
-                                            @if (Auth::id() === $value->revisor_id || Auth::user()->tipo === 'editor_chefe' || Auth::id() === $value->editor_id)
+                                    @auth
+                                            @if (Auth::id() === $value->revisor_id || Auth::user()->tipo === 'editor_chefe' || Auth::id() === $value->editor_id || Auth::id() === $value->revisor_externo_id)
                                                 <a href="{{ route('artigos.show', $value->id) }}"
                                                    class="btn btn-sm btn-outline-secondary">
                                                    <i class="bi bi-eye"></i>
                                                 </a>
                                             @endif
-                                        @endauth
+                                    @endauth
 
-                                        @auth
+                                     @auth
+                                        @if (Auth::id() === $value->revisor_id || Auth::user()->tipo === 'editor_chefe' || Auth::id() === $value->editor_id || Auth::id() === $value->revisor_externo_id)
+                                            <a href="{{ route('painel.avaliacao.show_avaliacao_ext', $value->id) }}"
+                                               class="btn btn-sm btn-outline-secondary">
+                                               <i class="bi bi-clipboard-pulse"></i>
+                                            </a>
+                                        @endif
+                                     @endauth
+
+                                     @auth
                                             @if (Auth::id() === $value->editor_id || Auth::user()->tipo === 'editor_chefe')
                                                 <a href="{{ route('painel.avaliacao.avaliacao_editor', $value->id) }}"
                                                 class="btn btn-sm btn-outline-secondary">
                                                     <i class="bi bi-pencil"></i>
                                                 </a>
                                             @endif
-                                        @endauth
+                                    @endauth
                                     </td>
                                 </tr>
 
@@ -169,7 +176,7 @@
                                                     <input type="hidden" name="revista_id" value="{{ $value->revisor_externo_id }}">
                                                     <div class="mb-3">
                                                         <label class="form-label">Atribuir Revisor Externo</label>
-                                                        <select name="revisor_externo" class="form-select">
+                                                        <select name="revisor_externo_id" class="form-select">
                                                             <option value="">-Selecione-</option>
                                                             <option value="">indefinido</option>
                                                             @foreach ($revisoresExterno as $revisor)
@@ -192,7 +199,7 @@
                                     <div class="modal-dialog">
                                         <div class="modal-content">
                                             <div class="modal-header">
-                                                <h5 class="modal-title text-white" id="editarLabel{{ $value->id }}">Adicionar editor</h5>
+                                                <h5 class="modal-title text-white" id="editarLabel{{ $value->id }}">Atribuir editor</h5>
                                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                                             </div>
 
@@ -225,7 +232,7 @@
                                     <div class="modal-dialog">
                                         <div class="modal-content">
                                             <div class="modal-header">
-                                                <h5 class="modal-title text-white" id="editarLabel{{ $value->id }}">Adicionar editor</h5>
+                                                <h5 class="modal-title text-white" id="editarLabel{{ $value->id }}">Atribuir editor</h5>
                                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                                             </div>
 

@@ -117,6 +117,17 @@ class PainelAutorController extends Controller
         }
     }
 
+    public function destroy($id)
+    {
+        try {
+            $autor = Artigo::findOrFail($id);
+            $autor->delete();
+            return redirect()->back()->with('success', 'Artigo excluído com sucesso.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Erro ao excluir: ' . $e->getMessage());
+        }
+    }
+
     public function SubmissaoAprovadas()
     {
         $autor = Auth::guard('autor')->user();
@@ -168,7 +179,6 @@ class PainelAutorController extends Controller
         return view('painel.painel_autor.editar_submissao', compact('artigo', 'avaliacoes'));
     }
 
-    # Update de submissão
     public function SubmissaoActualizar(Request $request, $id)
     {
         // Validação dos campos

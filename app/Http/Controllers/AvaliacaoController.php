@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Artigo;
 use App\Models\Avaliacao;
+use App\Models\AvaliacaoRevisorExterno;
 use App\Models\Edicao;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -39,9 +40,7 @@ class AvaliacaoController extends Controller
         $dados = $this->validarDados($request);
 
         // Calcula soma total
-        $soma = $dados['criterio_originalidade']
-            + $dados['criterio_relevancia']
-            + $dados['criterio_clareza'];
+        $soma = $dados['criterio_originalidade'] + $dados['criterio_relevancia'] + $dados['criterio_clareza'];
 
         // Define decisão automaticamente
         $dados['veredito_revisor'] = $soma <= 6 ? 'revisão' : 'aprovado';
@@ -253,10 +252,60 @@ class AvaliacaoController extends Controller
     }
 
      /**
-     * AvaliacaoEditor.
+     * Artigos_em_Avaliacao
      */
     public function Artigos_em_Avaliacao(){
         $avaliacao = Avaliacao::with('artigo')->where('veredito_revisor', 'revisão')->get();
         return view('painel.avaliacao.artigos_avaliacao', compact('avaliacao'));
     }
+
+    /**
+     * Controller Avaliação Revisor Externo 
+     */
+    public function AvaliacaoRevisorExterno($id){
+        $artigo = Artigo::with('autor')->findOrFail($id);
+        $avaliacao = Avaliacao::where('artigo_id', $id)->first();
+        $avaliacaoRevisorExterno = AvaliacaoRevisorExterno::where('artigo_id', $id)->first();
+
+        return view('painel.avaliacao.avaliacao_revisorexterno', compact('artigo', 'avaliacao', 'avaliacaoRevisorExterno'));
+    }
+
+    public function FinalizarAvaliacaoRevisorExterno(Request $request, $id)
+    {
+        $request->validate([
+            'artigo_id'              => 'required|exists:artigos,id',
+            'revisor_externo_id'             => 'required|exists:users,id',
+            'comentario'            => 'nullable|string|max:2000',
+            'criterio_originalidade' => 'required|integer|min:1|max:5',
+            'criterio_relevancia'    => 'required|integer|min:1|max:5',
+            'criterio_clareza'       => 'required|integer|min:1|max:5',
+            'data_avaliacao'         => 'required|date',
+            'nota_final' =>  'required|integer|max:15',
+        ]);
+
+        try{
+
+            $avaliacao = AvaliacaoRevisorExterno::create([
+                'artigo_id' => $request->artigo_id,
+                'revisor_externo_id' => $request->revisor_externo_id,
+                'comentario' => $request->comentario,
+                'criterio_originalidade' => $request->criterio_originalidade,
+                'criterio_relevancia' => $request->criterio_relevancia,
+                'criterio_clareza' => $request->criterio_clareza,
+                'data_avaliacao' => $request->data_avaliacao,
+                'nota_final' => $request->nota_final,
+            ]);
+
+            return redirect()->back()->with('success', 'Avaliação finalizada com sucesso!');
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return redirect()->back()->with('error', 'Ocorreu um erro.');
+        }
+    }
+
+    // CONTROLLER DADOS DA AVALIACAO DO REVISOR EXTERNO
+    public function AvaliacaoRevisorEx(Request $request, $id){
+        $avaliacao_revisor = AvaliacaoRevisorExterno::where('artigo_id', $id)->first();
+        return view('painel.avaliacao.show_avaliacao_ext', compact('avaliacao_revisor'));
+    }
+
 }

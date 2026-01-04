@@ -12,21 +12,17 @@
         <!-- Topbar -->
         @include('components.topbar_app')
 
-
         <!-- Content Area -->
         <main class="content-area">
             <section>
                 <div class="container">
                     <!-- Page Header -->
-                    <div class="page-header">
+                    <div>
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <h2 class="page-title">Dados do artigo</h2>
-                                <p class="page-subtitle">Visualize os dados do artigo aqui...</p>
+                                <p class="page-subtitle">Visualize os dados do artigo aqui</p>
                             </div>
-                            <a href="{{ route('artigos.index') }}" class="btn text-white" style="background-color:#ffbb70;">
-                                Voltar
-                            </a>
                         </div>
                     </div>
         
@@ -96,13 +92,6 @@
                                                 Não disponível
                                             @endif
                                         </div>
-            
-                                        <div class="col-md-6">
-                                            <strong>Agradecimento</strong>
-                                            <p>
-                                                {{ $artigo->agradecimento ?? 'Nenhum' }}
-                                            </p>
-                                        </div>
                                     </div>
         
                                     <div class="row mb-3">
@@ -111,32 +100,40 @@
                                             <p>{{ $artigo->coautores ?: 'Nenhum' }}</p>
                                         </div>
 
-                                        <div class="col-md-6">
-                                            <strong>Revisor Externo</strong>
-                                            <p>{{ $artigo->coautores ?: 'Nenhum' }}</p>
-                                        </div>
+                                        @auth
+                                            @if((Auth::user()->tipo === 'editor_chefe' || Auth::user()->tipo === 'revisor_externo'))
+                                            <div class="col-md-6">
+                                                <strong>Revisor Interno</strong>
+                                                <p>{{ $revisor_interno->name ?? 'Nenhum' }}</p>
+                                            </div>
+                                            @endif
+                                        @endauth
                                     </div>
 
+                                    <!-- informações para editores e revisores -->
                                     <div class="row mb-3">
-                                        <div class="col-md-6">
-                                            <strong>Revisor</strong>
-                                            <p>{{ $revisor_cientifico->name ?? 'Nenhum' }}</p>
-                                        </div>
-            
-                                        <div class="col-md-6">
-                                            <strong>Editor</strong>
-                                            <p>
-                                                {{ $editor_cientifico->name ?? 'Nenhum' }}
-                                            </p>
-                                        </div>
+                                        @auth
+                                            @if((Auth::user()->tipo === 'editor_chefe' || Auth::user()->tipo === 'revisor'))
+                                                <div class="col-md-6">
+                                                    <strong>Revisor</strong>
+                                                    <p>{{ $revisor_cientifico->name ?? 'Nenhum' }}</p>
+                                                </div>
+                                            @endif
+                                        @endauth
+                
+                                        @auth
+                                        @if((Auth::user()->tipo === 'editor_chefe' || Auth::user()->tipo === 'editor'))
+                                            <div class="col-md-6">
+                                                <strong>Editor</strong>
+                                                <p>
+                                                    {{ $editor_cientifico->name ?? 'Nenhum' }}
+                                                </p>
+                                            </div>
+                                        @endif
+                                        @endauth
                                     </div>
 
-                                    <div class="row mb-3">
-                                        <div class="col-md-6">
-                                            <strong>Artigos Revisado</strong>
-                                            <p>{{ $artigo->artigos_revisado ?? 'Não' }}</p>
-                                        </div>
-            
+                                    <div class="row mb-3">            
                                         <div class="col-md-6">
                                             <strong>Data Submissão</strong>
                                             <p>
@@ -161,7 +158,15 @@
                                     @auth
                                         @if (Auth::user()->tipo === 'revisor')
                                             <a href="{{ route('painel.avaliacao.avaliacao_revisor', $artigo->id) }}" class="btn text-white mt-auto" style="background-color:#011835;">
-                                                Avaliar artigo
+                                                Revisar artigo
+                                            </a>
+                                        @endif
+                                    @endauth
+
+                                    @auth
+                                        @if (Auth::user()->tipo === 'revisor_externo')
+                                            <a href="{{ route('painel.avaliacao.avaliacao_revisorexterno', $artigo->id) }}" class="btn text-white mt-auto" style="background-color:#011835;">
+                                                Revisar artigo
                                             </a>
                                         @endif
                                     @endauth

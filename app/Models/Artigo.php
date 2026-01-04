@@ -14,6 +14,7 @@ class Artigo extends Model
         'autor_id',
         'edicao_id',
         'revisor_id',
+        'revisor_externo_id',
         'titulo',
         'resumo',
         'palavras',
@@ -31,12 +32,6 @@ class Artigo extends Model
         'status',
         'editor_id',
         'introducao',
-        'metodos',
-        'resultados',
-        'discussao',
-        'consideracoes_finais',
-        'agradecimentos',
-        'referencias',
     ];
 
     public function edicao()

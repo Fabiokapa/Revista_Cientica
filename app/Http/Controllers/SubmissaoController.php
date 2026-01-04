@@ -30,7 +30,6 @@ class SubmissaoController extends Controller
             $validated = $request->validate([
                 'titulo' => 'required|string|max:200',
                 'resumo' => 'required|string|max:2000',
-                'palavras' => 'required|string|max:200',
                 'area' => 'required|string|max:100',
                 'autor_nome' => 'required|string|max:100',
                 'autor_email' => 'required|email|max:100',
@@ -47,7 +46,6 @@ class SubmissaoController extends Controller
             // Atualizar dados
             $artigo->titulo = $validated['titulo'];
             $artigo->resumo = $validated['resumo'];
-            $artigo->palavras = $validated['palavras'];
             $artigo->area = $validated['area'];
             $artigo->autor_nome = $validated['autor_nome'];
             $artigo->autor_email = $validated['autor_email'];

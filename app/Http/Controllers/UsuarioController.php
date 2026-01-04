@@ -70,7 +70,7 @@ class UsuarioController extends Controller
     // Mostrar detalhes do usuário
     public function show($id)
     {
-        $usuario = Usuario::findOrFail($id);
+        $usuario = User::findOrFail($id);
         return view('painel.usuario.show', compact('usuario'));
     }
 

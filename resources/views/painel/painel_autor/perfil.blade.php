@@ -1,4 +1,4 @@
-@extends('layouts.app_autor')
+@extends('layouts.app_admin')
 @section('perfil_autor')
 
 <div class="container-fluid py-4">

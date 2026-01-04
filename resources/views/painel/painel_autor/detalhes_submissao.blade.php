@@ -19,7 +19,7 @@
                         <h2 style="color: #011835">Dados do artigo</h2>
                     </div>
         
-                    <div class="card shadow rounded">
+                    <div class="card shadow rounded p-2">
                         <div class="card-body">
                             <h3 class="card-title text-dark mb-3 fw-bold text-uppercase">{{ $artigo->titulo }}</h3>
         
@@ -68,30 +68,30 @@
                             </div>
         
                             <div class="mb-3">
-                                <strong>Resumo:</strong>
+                                <strong>Resumo</strong>
                                 <p class="text-muted mt-2">{{ $artigo->resumo }}</p>
                             </div>
         
                             <div class="mb-3">
-                                <strong>Coautores:</strong>
+                                <strong>Coautores</strong>
                                 <p>{{ $artigo->coautores ?: 'Nenhum' }}</p>
                             </div>
         
                             <div class="row mb-4">
                                 <div class="col-md-4">
-                                    <strong>Manuscrito:</strong><br>
+                                    <strong>Manuscrito</strong><br>
                                     <a href="{{ asset('storage/' . $artigo->manuscrito) }}" target="_blank" class="btn btn-sm btn-outline-secondary mt-1">
                                         Ver Manuscrito
                                     </a>
                                 </div>
                                 <div class="col-md-4">
-                                    <strong>Carta:</strong><br>
+                                    <strong>Carta</strong><br>
                                     <a href="{{ asset('storage/' . $artigo->carta) }}" target="_blank" class="btn btn-sm btn-outline-secondary mt-1">
                                         Ver Carta
                                     </a>
                                 </div>
                                 <div class="col-md-4">
-                                    <strong>Outros Documentos:</strong><br>
+                                    <strong>Outros Documentos</strong><br>
                                     <a href="{{ asset('storage/' . $artigo->outros) }}" target="_blank" class="btn btn-sm btn-outline-secondary mt-1">
                                         Ver Outros
                                     </a>

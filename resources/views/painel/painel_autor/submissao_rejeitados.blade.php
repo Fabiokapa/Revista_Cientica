@@ -34,7 +34,7 @@
                             <tbody>
                                 @foreach ($artigos_rejeitados as $key => $value)
                                     <tr>
-                                        <td><a href="#">{{ $value->artigo->titulo }}</a></td>
+                                        <td><strong>{{ $value->artigo->titulo }}</strong></td>
                                         <td>{{ $value->status }}</td>
                                         <td>{{ $value->revisor->name ?? 'Não atribuído' }}</td>
                                         <td>{{\carbon\Carbon::parse($value->created_at)->format('d-m-Y') ?? 'N/A'}}</td>

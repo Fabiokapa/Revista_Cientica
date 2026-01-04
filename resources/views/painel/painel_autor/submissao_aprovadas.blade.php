@@ -33,7 +33,7 @@
                             <tbody>
                                 @foreach ($artigos_aprovado as $key => $value)
                                     <tr>
-                                        <td><a href="#">{{ $value->artigo->titulo }}</a></td>
+                                        <td><strong>{{ $value->artigo->titulo }}<strong></td>
                                         <td>{{ $value->artigo->status }}</td>
                                         <td>{{\carbon\Carbon::parse($value->created_at)->format('d-m-Y') ?? 'N/A'}}</td>
                                         

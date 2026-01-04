@@ -129,17 +129,22 @@ class ArtigoController extends Controller
                 return redirect()
                     ->route('site.index');
             }
-        
-             // seleciona o id do revisor
+
+            // seleciona o revisor_externo
+            $id_revisor_externo = $artigo->revisor_externo_id;
+
+            // seleciona o id do revisor
             $id_revisor = $artigo->revisor_id;
 
             // seleciona o id do editor
             $id_editor = $artigo->editor_id;
 
+            $revisor_externo = User::where('id', $id_revisor_externo)->first();
             $editor_cientifico = User::where('id', $id_editor)->first();
             $revisor_cientifico = User::where('id', $id_revisor)->first();
 
-        return view('painel.artigos.show', compact('artigo', 'editor_cientifico', 'revisor_cientifico'));
+
+        return view('painel.artigos.show', compact('artigo', 'editor_cientifico', 'revisor_cientifico', 'revisor_externo'));
     }
 
     // Controller para atualizar o status do artigo
@@ -169,32 +174,30 @@ class ArtigoController extends Controller
         }
     }
 
+    // Controller para atribuir o revisor externo
     public function atribuirRevisorExterno(Request $request, $id){
+
         try {
             $request->validate([
-                'revisor_externo' => 'nullable|exists:users,id',
+                'revisor_externo_id' => 'nullable|exists:users,id',
             ]);
-
-            dd($request->all());
 
             $artigo = Artigo::findOrFail($id);
 
-            // Se o usuário escolher "indefinido" ou deixar vazio, remove o revisoreditorexterno
-            $artigo->revisor_externo_id = $request->revisor_externo_id ?: null;;
-            $artigo->save();
-
-            // Enviar e-mail somente se tiver revisor
-            if ($artigo->revisor_externo_id) {
-                Mail::to($artigo->revisor->email)->send(new NotificacaoRevisorMail($artigo));
-
-                // Notificação via sistema Laravel
-                $artigo->revisor->notify(new \App\Notifications\RevisorAtribuido($artigo));
+            // Verifica se já tem revisor atribuído
+            if (is_null($artigo->revisor_externo_id)) {
+                return redirect()->back()->with('error', 'Este artigo não foi revisado, deve passar pela revisão primeiro!');
             }
 
-            if ($request->revisor_id) {
-                return redirect()->back()->with('success', 'Revisor atribuído com sucesso.');
+            // Se o usuário escolher "indefinido" ou deixar vazio, remove o revisoreditorexterno
+            $artigo->revisor_externo_id = $request->revisor_externo_id ?: null;
+            $artigo->save();
+
+
+            if ($request->revisor_externo_id) {
+                return redirect()->back()->with('success', 'Revisor Externo atribuído com sucesso.');
             } else {
-                return redirect()->back()->with('success', 'Revisor removido com sucesso.');
+                return redirect()->back()->with('success', 'Revisor Externo removido com sucesso.');
             }
         } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()->back()->withErrors($e->validator)->withInput();

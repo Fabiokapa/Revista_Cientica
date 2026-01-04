@@ -24,7 +24,7 @@
                 <div class="container">
 
                     <!-- Page Header -->
-                    <div class="page-header">
+                    <div>
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <h2 class="page-title">Todos os utilizadores</h2>
@@ -72,7 +72,7 @@
                                                         <i class="bi bi-trash"></i>
                                                     </button>
     
-                                                    <a href="{{ route('usuario.show', $value->id) }}"
+                                                    <a href="{{ route('painel.usuario.show', $value->id) }}"
                                                         class="btn btn-sm btn-outline-secondary">
                                                             <i class="bi bi-eye"></i>
                                                     </a>

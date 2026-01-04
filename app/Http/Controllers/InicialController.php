@@ -27,9 +27,9 @@ class InicialController extends Controller
         $artigos = [];
         if ($edicaoAtual) {
             $artigos = Artigo::where('edicao_id', $edicaoAtual->id)
-                ->where('status', 'Aceito')
-                ->with('Autor')
-                ->get();
+            ->where('status', 'Aceito')
+            ->with('Autor')
+            ->get();
         }
 
         // Busca todos os indexadores

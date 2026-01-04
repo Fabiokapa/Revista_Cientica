@@ -31,7 +31,7 @@
                             <tbody>
                                 @foreach ($artigos_autor as $key => $value)
                                     <tr>
-                                        <td><a href="#">{{ $value->titulo }}</a></td>
+                                        <td><strong>{{ $value->titulo }}</strong></td>
                                         <td>
                                             @switch(strtolower($value->status))
                                                 @case('aprovado')

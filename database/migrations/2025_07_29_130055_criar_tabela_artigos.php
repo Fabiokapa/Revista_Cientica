@@ -31,7 +31,7 @@ return new class extends Migration
             $table->boolean('originalidade')->default(false);
             $table->date('data_submissao')->nullable();
             $table->date('data_publicacao')->nullable();
-            $table->enum('status', ['Aceito', 'Avaliação', 'Rejeitado', 'Publicado', 'submetido', 'revisão', 'revisado', 'editado', 'aprovado']);
+            $table->enum('status', ['Aceito', 'Avaliação', 'Rejeitado', 'Publicado', 'submetido', 'revisão', 'revisado', 'editado', 'aprovado', 'Aceito']);
             $table->text('introducao')->nullable();
             $table->timestamps();
         });

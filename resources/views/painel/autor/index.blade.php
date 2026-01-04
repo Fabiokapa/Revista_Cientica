@@ -22,7 +22,7 @@
             <div class="container">
 
                 <!-- Page Header -->
-                <div class="page-header">
+                <div>
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h2 class="page-title">Todos os autores</h2>
@@ -59,7 +59,7 @@
                                             <p class="badge bg-warning status-badge">Inativo</p>
                                         @endif
                                     </td>
-                                    <td class="">
+                                    <td>
                                         <!-- Botões -->
                                         <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalEditar{{ $value->id }}">
                                             <i class="bi bi-pencil"></i>

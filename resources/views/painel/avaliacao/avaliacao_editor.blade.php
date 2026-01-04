@@ -19,7 +19,7 @@
         <main class="content-area">
             <div class="container">
                  <!-- Page Header -->
-                <div class="page-header">
+                <div>
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h2 class="page-title">Edição editor</h2>

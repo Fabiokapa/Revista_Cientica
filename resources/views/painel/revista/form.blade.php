@@ -21,7 +21,7 @@
             <div class="container">
 
                 <!-- Page Header -->
-                <div class="page-header">
+                <div>
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h2 class="page-title">Configurar revista</h2>

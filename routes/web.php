@@ -174,7 +174,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/painel/usuario/registrar', [UsuarioController::class, 'create'])->name('painel.usuario.create')->middleware('check.tipo:editor_chefe');
     Route::post('/usuario', [UsuarioController::class, 'store'])->name('usuario.store')->middleware('check.tipo:editor_chefe');
     Route::put('/usuario/{id}/editar', [UsuarioController::class, 'update'])->name('usuario.update')->middleware('check.tipo:editor_chefe');
-    Route::get('/usuario/{id}/detalhes', [UsuarioController::class, 'show'])->name('usuario.show')->middleware('check.tipo:editor_chefe');
+    Route::get('/usuario/{id}/detalhes', [UsuarioController::class, 'show'])->name('painel.usuario.show')->middleware('check.tipo:editor_chefe');
     Route::delete('/usuario/{id}', [UsuarioController::class, 'destroy'])->name('usuario.destroy')->middleware('check.tipo:editor_chefe');
 
 
@@ -312,6 +312,27 @@ Route::middleware('auth')->group(function () {
         ->name('painel.avaliacao.artigos_avaliacao');
     });
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Avaliação revisor externo
+    |--------------------------------------------------------------------------
+    */
+    Route::get('/avaliacao/revisor_externo/{id}', [AvaliacaoController::class, 'AvaliacaoRevisorExterno'])
+        ->name('painel.avaliacao.avaliacao_revisorexterno');
+
+    Route::post('/avaliacao/{artigo_id}', [AvaliacaoController::class, 'FinalizarAvaliacaoRevisorExterno'])
+        ->name('avaliacao.FinalizarAvaliacaoRevisorExterno');
+
+    Route::get('/avaliacao/{id}/detalhes', [AvaliacaoController::class, 'AvaliacaoRevisorEx'])->name('painel.avaliacao.show_avaliacao_ext');
+
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Notificaçãoes
+    |--------------------------------------------------------------------------
+    */
     Route::get('/notificacoes/ler/{id}', [NotificacoesController::class, 'marcarComoLida'])
         ->name('notificacoes.ler')
         ->middleware('auth');
@@ -326,7 +347,6 @@ Route::middleware('auth')->group(function () {
     | Rotas de indexadores
     |--------------------------------------------------------------------------
     */
-
     Route::get('/indexadores', [IndexadorController::class, 'index'])->name('painel.indexadores.index')->middleware('check.tipo:editor_chefe');
     Route::get('/indexadores/registar', [IndexadorController::class, 'create'])->name('painel.indexadores.create')->middleware('check.tipo:editor_chefe');
     Route::post('/indexadores', [IndexadorController::class, 'store'])->name('indexadores.store')->middleware('check.tipo:editor_chefe');

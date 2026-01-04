@@ -21,15 +21,12 @@
                 <div class="container">
 
                     <!-- Page Header -->
-                    <div class="page-header">
+                    <div>
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <h2 class="page-title">Avaliação revisor</h2>
-                                <p class="page-subtitle">avaliação do artigo aqui...</p>
+                                <p class="page-subtitle">avaliação do artigo aqui</p>
                             </div>
-                            <a href="{{ route('artigos.show', $artigo->id) }}" class="btn text-white" style="background-color:#ffbb70;">
-                                voltar
-                            </a>
                         </div>
                     </div>
         

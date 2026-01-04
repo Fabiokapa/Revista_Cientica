@@ -15,7 +15,7 @@
         <main class="content-area">
             <div class="container">
                 <!-- Page Header -->
-                <div class="page-header">
+                <div>
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h1 class="page-title">Configuração da Revista</h1>
