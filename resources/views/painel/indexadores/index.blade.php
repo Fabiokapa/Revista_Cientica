@@ -59,7 +59,7 @@
                                             <i class="bi bi-trash"></i>
                                         </button>
 
-                                        <a href="{{ route('autor.show', $value->id) }}" class="btn btn-sm btn-outline-secondary">
+                                        <a href="#" class="btn btn-sm btn-outline-secondary">
                                             <i class="bi bi-eye"></i>
                                         </a>
                                     </td>

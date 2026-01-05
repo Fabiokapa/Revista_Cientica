@@ -151,13 +151,6 @@
                 <h3 class="mb-4">Indexadores</h3>
                 <div class="container">
                     <p>
-                        <span class="badge bg-success badge-indexador">Latindex</span>
-                        <span class="badge bg-primary badge-indexador">DOAJ</span>
-                        <span class="badge bg-warning text-dark badge-indexador">Google Scholar</span>
-                        <span class="badge bg-info text-dark badge-indexador">Redalyc</span>
-                        <span class="badge bg-secondary badge-indexador">ROAD</span>
-                        <span class="badge bg-danger badge-indexador">CrossRef</span>
-                        <span class="badge bg-danger badge-indexador">Angoindex</span>
                         @foreach ($indexadores as $indexador) 
                             <span class="badge bg-info text-dark badge-indexador">{{$indexador->nome}}</span>
                         @endforeach
