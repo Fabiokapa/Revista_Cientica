@@ -37,7 +37,7 @@
                         
                         <div class="list-group list-group-flush" style="max-height: 300px; overflow-y: auto;">
                             @forelse(Auth::user()->unreadNotifications->take(5) as $notificacao)
-                                <a href="{{ route('notificacoes.ler', $notificacao->id) }}" class="list-group-item list-group-item-action notification-item unread">
+                                <a href="#"  class="list-group-item list-group-item-action notification-item unread">
                                     <div class="d-flex w-100 justify-content-between">
                                         <h6 class="mb-1">{{ $notificacao->data['titulo'] }}</h6>
                                         <small>{{ $notificacao->created_at->diffForHumans() }}</small>
@@ -50,9 +50,6 @@
                                     <p class="mt-2 mb-0">Sem notificações</p>
                                 </div>
                             @endforelse
-                        </div>
-                        <div class="card-footer text-center">
-                            <a href="#" class="text-decoration-none">Ver todas as notificações</a>
                         </div>
                     </div>
                 </div>

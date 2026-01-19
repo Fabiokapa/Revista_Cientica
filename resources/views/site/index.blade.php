@@ -148,11 +148,11 @@
         <!-- Destaques: Todos os indexadores -->
         <section id="destaques-artigos" class="section">
             <div class="container">
-                <h3 class="mb-4">Indexadores</h3>
+                <h2 class="mb-4" style="color: #ffbb70;">Indexadores</h2>
                 <div class="container">
                     <p>
                         @foreach ($indexadores as $indexador) 
-                            <span class="badge bg-info text-dark badge-indexador">{{$indexador->nome}}</span>
+                            <h4 class="badge bg-warning text-white badge-indexador fs-5">{{$indexador->nome}}</h4>
                         @endforeach
                     </p>
                 </div>

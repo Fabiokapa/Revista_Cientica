@@ -267,6 +267,8 @@ class AvaliacaoController extends Controller
         $avaliacao = Avaliacao::where('artigo_id', $id)->first();
         $avaliacaoRevisorExterno = AvaliacaoRevisorExterno::where('artigo_id', $id)->first();
 
+        dd($avaliacaoRevisorExterno);
+
         return view('painel.avaliacao.avaliacao_revisorexterno', compact('artigo', 'avaliacao', 'avaliacaoRevisorExterno'));
     }
 
