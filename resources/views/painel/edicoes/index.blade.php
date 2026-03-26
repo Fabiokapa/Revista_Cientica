@@ -39,6 +39,7 @@
                     <table id="tabelaEdicoes" class="table table-bordered align-middle table-bordered table-striped table-hover">
                         <thead class="table-light">
                             <tr>
+                                <th>Img</th>
                                 <th>Volume</th>
                                 <th>Volume numero</th>
                                 <th>Numero</th>
@@ -48,6 +49,7 @@
 
                             @foreach ($edicoes as $key => $value)
                                 <tr>
+                                    <td><img src="{{ asset('storage/' .$value->banner_edicao)}}" alt="" width="30px"></td>
                                     <td>{{ $value->volume }}</td>
                                     <td>{{ $value->volume_numero }}</td>
                                     <td>{{ $value->numero }}</td>

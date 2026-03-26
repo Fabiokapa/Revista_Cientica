@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Edicao;
 use App\Models\Revista;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class EdicaoController extends Controller

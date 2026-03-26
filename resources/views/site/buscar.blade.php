@@ -43,11 +43,6 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label class="form-label">Palavra-chave</label>
-                        <input type="text" class="form-control" name="palavra" value="{{ request('palavras') }}">
-                    </div>
-
-                    <div class="col-md-4">
                         <label class="form-label">Ano</label>
                         <input type="number" class="form-control" name="ano" min="2000" max="2100" value="{{ request('ano') }}">
                     </div>
