@@ -16,7 +16,7 @@ class UsuarioSeeder extends Seeder
     {
         User::create([
             'name' => 'Administrador',
-            'email' => 'admin@gmail.com',
+            'email' => '    ',
             'tipo' => 'editor_chefe', // se existir essa coluna na sua tabela
             'ativo' => true,
             'especialidade' => 'Quimica',

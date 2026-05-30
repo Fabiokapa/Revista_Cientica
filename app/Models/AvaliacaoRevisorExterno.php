@@ -20,6 +20,7 @@ class AvaliacaoRevisorExterno extends Model
         'criterio_clareza',
         'status',
         'nota_final',
+        'current',
     ];
 
     protected $casts = [
@@ -27,7 +28,13 @@ class AvaliacaoRevisorExterno extends Model
         'criterio_relevancia'    => 'integer',
         'criterio_clareza'       => 'integer',
         'nota_final'             => 'decimal:2',
+        'current'                => 'boolean',
     ];
+
+    public function scopeCurrent($query)
+    {
+        return $query->where('current', true);
+    }
 
     /**
      * Relação com o artigo avaliado

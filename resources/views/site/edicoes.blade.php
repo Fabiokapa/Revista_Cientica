@@ -43,34 +43,39 @@
                 </div>
                 <!-- Fim dos cards de edições -->
         
-                <!-- Destaques da Edição -->
-                <h3 class="mb-4 mt-5" style="color: #ffbb70;">Destaques desta Edição</h3>
+                <!-- Destaques (globais, mais lidos da revista) -->
+                @if($recomendado || $maisLidos->isNotEmpty())
+                    <h3 class="mb-4 mt-5" style="color: #ffbb70;">Destaques da Revista</h3>
                     <div class="row g-4 mb-5" id="conteiner-edicao-destaques">
-                        <div class="col-md-6 col-lg-4">
-                            <div class="card h-100 shadow-sm  animate__animated animate__fadeInUp item_artigo">
-                                <div class="card-body">
-                                    <span class="badge mb-2" style="background-color: #011835;">Mais Lido</span>
-                                    <h5 class="card-title">Título do Artigo Científico</h5>
-                                    <p class="card-text"><strong>Autores:</strong> João Silva, Maria Oliveira</p>
-                                    <p class="card-text"><strong>Acessos:</strong> 2.300 | <strong>Citações:</strong> 45</p>
-                                    <a href="artigo1.html" class="btn">Ler Artigo</a>
+                        @if($recomendado)
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card h-100 shadow-sm animate__animated animate__fadeInUp item_artigo">
+                                    <div class="card-body">
+                                        <span class="badge mb-2" style="background-color: #011835;">Recomendado</span>
+                                        <h5 class="card-title">{{ $recomendado->titulo }}</h5>
+                                        <p class="card-text"><strong>Autor:</strong> {{ $recomendado->autor->nome ?? $recomendado->autor_nome }}</p>
+                                        <p class="card-text"><strong>Acessos:</strong> {{ number_format($recomendado->acessos, 0, ',', '.') }}</p>
+                                        <a href="{{ route('site.artigo', $recomendado->id) }}" class="btn">Ler Artigo</a>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        
-                        <div class="col-md-6 col-lg-4">
-                            <div class="card h-100 shadow-sm border-success animate__animated animate__fadeInUp animate__delay-1s">
-                                <div class="card-body">
-                                    <span class="badge bg-success mb-2">Mais Citado</span>
-                                    <h5 class="card-title">Outro Título de Artigo</h5>
-                                    <p class="card-text"><strong>Autores:</strong> Carlos Souza, Ana Lima</p>
-                                    <p class="card-text"><strong>Acessos:</strong> 1.800 | <strong>Citações:</strong> 60</p>
-                                    <a href="#" class="btn btn-outline-success">Ler Artigo</a>
+                        @endif
+
+                        @foreach($maisLidos as $artigo)
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card h-100 shadow-sm border-success animate__animated animate__fadeInUp animate__delay-1s">
+                                    <div class="card-body">
+                                        <span class="badge bg-success mb-2">Mais Lido</span>
+                                        <h5 class="card-title">{{ $artigo->titulo }}</h5>
+                                        <p class="card-text"><strong>Autor:</strong> {{ $artigo->autor->nome ?? $artigo->autor_nome }}</p>
+                                        <p class="card-text"><strong>Acessos:</strong> {{ number_format($artigo->acessos, 0, ',', '.') }}</p>
+                                        <a href="{{ route('site.artigo', $artigo->id) }}" class="btn btn-outline-success">Ler Artigo</a>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <!-- Adicione mais destaques conforme necessário -->
+                        @endforeach
                     </div>
+                @endif
                 </div>
             </section>
     </main>

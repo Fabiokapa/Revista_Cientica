@@ -12,27 +12,25 @@
                      @endauth
                 </div>
         
-                <div class="table-responsive">
-                    <table id="tabelaRevisor" class="table table-bordered align-middle">
-                        <thead class="table-light">
-                        <tr>
-                            <th>Nome</th>
-                            <th>email</th>
-                            <th>Espacialidade</th>
-                            <th>Data criação</th>
-                            <th>Acções</th>
-                        </tr>
-                        </thead>
-                        
-                        @if (session('success'))
-                            <div class="alert alert-success">{{ session('success') }}</div>
-                        @endif
-        
-                        @if (session('error'))
-                            <div class="alert alert-danger">{{ session('error') }}</div>
-                        @endif
+                @if (session('success'))
+                    <div class="alert alert-success">{{ session('success') }}</div>
+                @endif
 
-                        <tbody>
+                @if (session('error'))
+                    <div class="alert alert-danger">{{ session('error') }}</div>
+                @endif
+
+                <table id="tabelaRevisor" class="js-datatable table align-middle table-striped table-hover w-100">
+                    <thead class="table-light">
+                        <tr>
+                            <th data-priority="1">Nome</th>
+                            <th data-priority="2">Email</th>
+                            <th data-priority="3">Especialidade</th>
+                            <th data-priority="4">Data criação</th>
+                            <th data-priority="1">Acções</th>
+                        </tr>
+                    </thead>
+                    <tbody>
                             @foreach ($revisores as $key => $value)
                                 <tr>
                                     <td>{{ $value->name }}</td>
@@ -114,8 +112,7 @@
                                 </div>
                             @endforeach
                         </tbody>
-                    </table>
-                </div>
+                </table>
             </div>
         </section>
     </main>

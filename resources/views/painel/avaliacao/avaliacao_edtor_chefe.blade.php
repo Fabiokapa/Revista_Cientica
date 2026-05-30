@@ -103,12 +103,26 @@
         
                                     <div class="mb-3">
                                         <strong>Coautores:</strong>
-                                        <p>{{ $artigo->coautores ?: 'Nenhum' }}</p>
+                                        @if($artigo->coautores->isEmpty())
+                                            <p class="text-muted">Nenhum</p>
+                                        @else
+                                            <ul class="list-unstyled small mb-0">
+                                                @foreach($artigo->coautores as $coautor)
+                                                    <li>
+                                                        {{ $coautor->ordem }}. {{ $coautor->nome }}
+                                                        <span class="text-muted">&lt;{{ $coautor->email }}&gt;</span>
+                                                        @if($coautor->autor_correspondente)
+                                                            <span class="badge bg-info text-dark">Correspondente</span>
+                                                        @endif
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        @endif
                                     </div>
-        
+
                                     <div class="mb-3">
                                         <strong>Avaliação revisor:</strong>
-                                        <p>{{  $artigo->avaliacoes->last()->veredito_revisor ?? 'Nenhum' }}</p>
+                                        <p>{{ optional($artigo->avaliacoes->where('current', true)->last())->veredito_revisor ?? 'Nenhum' }}</p>
                                     </div>
                                 </div>
                                 
@@ -131,17 +145,28 @@
                                     <form class="mt-5" action="{{ route('painel.avaliacao.finalizar', $artigo->id) }}" method="POST">
                                         @csrf
                                         @method('PUT')
-        
+
                                         <div class="mb-3">
-                                            <label for="status" class="form-label">Decisão do editor chefe</label>
+                                            <label for="status" class="form-label">Decisão do editor-chefe</label>
                                             <select class="form-select" id="status" name="status" required>
                                                 <option value="">-- Selecione --</option>
-                                                <option value="Aceito" {{ $artigo->status == 'Aceito' ? 'selected' : '' }}>Aceito publicação</option>
+                                                <option value="Aceito" {{ $artigo->status == 'Aceito' ? 'selected' : '' }}>Aceitar para publicação</option>
+                                                <option value="Rejeitado" {{ $artigo->status == 'Rejeitado' ? 'selected' : '' }}>Rejeitar artigo</option>
                                             </select>
+                                            @error('status') <span class="text-danger small">{{ $message }}</span> @enderror
                                         </div>
-        
-                                        <button type="submit" class="btn w-100 text-white" style="background-color:#011835;">
-                                            Finalizar
+
+                                        <div class="mb-3">
+                                            <label for="parecer_editor" class="form-label">Parecer do editor (carta de decisão)</label>
+                                            <textarea class="form-control" id="parecer_editor" name="parecer_editor" rows="6"
+                                                placeholder="Fundamente a decisão. Este texto será incluído na notificação ao autor.">{{ old('parecer_editor', $artigo->parecer_editor) }}</textarea>
+                                            <small class="text-muted">Opcional, mas recomendado em rejeições.</small>
+                                            @error('parecer_editor') <span class="text-danger small">{{ $message }}</span> @enderror
+                                        </div>
+
+                                        <button type="submit" class="btn w-100 text-white" style="background-color:#011835;"
+                                            onclick="return confirm('Confirmar decisão? O autor e os coautores serão notificados.');">
+                                            Finalizar e notificar
                                         </button>
                                     </form>
                                 </div>

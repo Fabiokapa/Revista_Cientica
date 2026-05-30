@@ -20,17 +20,16 @@
                 <div class="container painel-container">
                     <h3 class="mb-3" style="color: #011835">Todas as submissões rejeitados</h3>
 
-                    <div class="table-responsive">
-                        <table id="meus_artigos" class="table table-bordered align-middle">
-                            <thead class="table-light">
+                    <table class="js-datatable table align-middle table-striped table-hover w-100">
+                        <thead class="table-light">
                             <tr>
-                                <th>Título</th>
-                                <th>Status</th>
-                                <th>Revisor</th>
-                                <th>Data submissão</th>
-                                <th>Acções</th>
+                                <th data-priority="1">Título</th>
+                                <th data-priority="2">Status</th>
+                                <th data-priority="3">Revisor</th>
+                                <th data-priority="3">Data submissão</th>
+                                <th data-priority="1">Acções</th>
                             </tr>
-                            </thead>
+                        </thead>
                             <tbody>
                                 @foreach ($artigos_rejeitados as $key => $value)
                                     <tr>
@@ -71,8 +70,7 @@
                                     </div>
                                 @endforeach
                             </tbody>
-                        </table>
-                    </div>
+                    </table>
                 </div>
             </section>
     </main>

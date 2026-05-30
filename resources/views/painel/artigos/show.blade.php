@@ -94,46 +94,96 @@
                                         </div>
                                     </div>
         
-                                    <div class="row mb-3">
-                                        <div class="col-md-6">
-                                            <strong>Coautores</strong>
-                                            <p>{{ $artigo->coautores ?: 'Nenhum' }}</p>
-                                        </div>
-
-                                        @auth
-                                            @if((Auth::user()->tipo === 'editor_chefe' || Auth::user()->tipo === 'revisor_externo'))
-                                            <div class="col-md-6">
-                                                <strong>Revisor externo</strong>
-                                                <p>{{ $revisor_externo->name ?? 'Nenhum' }}</p>
-                                            </div>
-                                            @endif
-                                        @endauth
+                                    <div class="mb-3">
+                                        <strong>Coautores</strong>
+                                        @if($artigo->coautores->isEmpty())
+                                            <p class="text-muted">Nenhum</p>
+                                        @else
+                                            <ul class="list-unstyled mb-0">
+                                                @foreach($artigo->coautores as $coautor)
+                                                    <li>
+                                                        {{ $coautor->ordem }}. <strong>{{ $coautor->nome }}</strong>
+                                                        <span class="text-muted">&lt;{{ $coautor->email }}&gt;</span>
+                                                        @if($coautor->orcid)
+                                                            · ORCID <code>{{ $coautor->orcid }}</code>
+                                                        @endif
+                                                        @if($coautor->instituicao)
+                                                            · {{ $coautor->instituicao }}
+                                                        @endif
+                                                        @if($coautor->autor_correspondente)
+                                                            <span class="badge bg-info text-dark">Correspondente</span>
+                                                        @endif
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        @endif
                                     </div>
 
-                                    <!-- informações para editores e revisores -->
+                                    {{-- Revisores e editor (visível conforme tipo) --}}
                                     <div class="row mb-3">
                                         @auth
-                                            @if((Auth::user()->tipo === 'editor_chefe' || Auth::user()->tipo === 'revisor'))
+                                            @if(in_array(Auth::user()->tipo, ['editor_chefe', 'editor', 'revisor']))
                                                 <div class="col-md-6">
-                                                    <strong>Revisor</strong>
-                                                    <p>{{ $revisor_cientifico->name ?? 'Nenhum' }}</p>
+                                                    <strong>Revisores internos</strong>
+                                                    @if($revisores_internos->isEmpty())
+                                                        <p class="text-muted">Nenhum</p>
+                                                    @else
+                                                        <ul class="list-unstyled small mb-0">
+                                                            @foreach($revisores_internos as $r)
+                                                                <li>
+                                                                    {{ $r->name }}
+                                                                    @if($r->pivot->aceitou_revisao === null)
+                                                                        <span class="badge bg-warning text-dark">Aguarda resposta</span>
+                                                                    @elseif($r->pivot->aceitou_revisao)
+                                                                        <span class="badge bg-success">Aceitou</span>
+                                                                    @else
+                                                                        <span class="badge bg-secondary">Recusou</span>
+                                                                    @endif
+                                                                </li>
+                                                            @endforeach
+                                                        </ul>
+                                                    @endif
+                                                </div>
+                                            @endif
+
+                                            @if(in_array(Auth::user()->tipo, ['editor_chefe', 'revisor_externo']))
+                                                <div class="col-md-6">
+                                                    <strong>Revisores externos</strong>
+                                                    @if($revisores_externos->isEmpty())
+                                                        <p class="text-muted">Nenhum</p>
+                                                    @else
+                                                        <ul class="list-unstyled small mb-0">
+                                                            @foreach($revisores_externos as $r)
+                                                                <li>
+                                                                    {{ $r->name }}
+                                                                    @if($r->pivot->aceitou_revisao === null)
+                                                                        <span class="badge bg-warning text-dark">Aguarda resposta</span>
+                                                                    @elseif($r->pivot->aceitou_revisao)
+                                                                        <span class="badge bg-success">Aceitou</span>
+                                                                    @else
+                                                                        <span class="badge bg-secondary">Recusou</span>
+                                                                    @endif
+                                                                </li>
+                                                            @endforeach
+                                                        </ul>
+                                                    @endif
                                                 </div>
                                             @endif
                                         @endauth
-                
+                                    </div>
+
+                                    <div class="row mb-3">
                                         @auth
-                                        @if((Auth::user()->tipo === 'editor_chefe' || Auth::user()->tipo === 'editor'))
-                                            <div class="col-md-6">
-                                                <strong>Editor</strong>
-                                                <p>
-                                                    {{ $editor_cientifico->name ?? 'Nenhum' }}
-                                                </p>
-                                            </div>
-                                        @endif
+                                            @if(in_array(Auth::user()->tipo, ['editor_chefe', 'editor']))
+                                                <div class="col-md-6">
+                                                    <strong>Editor</strong>
+                                                    <p>{{ $editor_cientifico->name ?? 'Nenhum' }}</p>
+                                                </div>
+                                            @endif
                                         @endauth
                                     </div>
 
-                                    <div class="row mb-3">            
+                                    <div class="row mb-3">
                                         <div class="col-md-6">
                                             <strong>Data Submissão</strong>
                                             <p>
@@ -141,8 +191,56 @@
                                             </p>
                                         </div>
                                     </div>
+
+                                    {{-- Métricas do artigo --}}
+                                    <div class="row g-3 mb-3 mt-3 pt-3 border-top">
+                                        <div class="col-12">
+                                            <h6 class="text-uppercase text-muted mb-2" style="letter-spacing:.05em;">Métricas</h6>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="p-3 bg-light rounded h-100">
+                                                <div class="text-muted small">Acessos</div>
+                                                <div class="fs-4 fw-bold">{{ number_format($artigo->acessos ?? 0, 0, ',', '.') }}</div>
+                                                <div class="small text-muted">Automático</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="p-3 bg-light rounded h-100">
+                                                <div class="text-muted small">Downloads</div>
+                                                <div class="fs-4 fw-bold">{{ number_format($artigo->downloads ?? 0, 0, ',', '.') }}</div>
+                                                <div class="small text-muted">Automático</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="p-3 bg-light rounded h-100">
+                                                <div class="text-muted small">Citações</div>
+                                                @auth
+                                                    @if (Auth::user()->tipo === 'editor_chefe')
+                                                        <form method="POST" action="{{ route('artigos.citacoes.update', $artigo->id) }}" class="d-flex gap-2 align-items-center mt-1">
+                                                            @csrf
+                                                            @method('PUT')
+                                                            <input type="number" name="citacoes" min="0" step="1"
+                                                                   value="{{ old('citacoes', $artigo->citacoes ?? 0) }}"
+                                                                   class="form-control form-control-sm @error('citacoes') is-invalid @enderror"
+                                                                   style="max-width:120px;" required>
+                                                            <button type="submit" class="btn btn-sm text-white" style="background:#011835;">
+                                                                <i class="bi bi-check2"></i>
+                                                            </button>
+                                                        </form>
+                                                        @error('citacoes')
+                                                            <div class="text-danger small mt-1">{{ $message }}</div>
+                                                        @enderror
+                                                        <div class="small text-muted mt-1">Editável (editor-chefe)</div>
+                                                    @else
+                                                        <div class="fs-4 fw-bold">{{ number_format($artigo->citacoes ?? 0, 0, ',', '.') }}</div>
+                                                        <div class="small text-muted">Manual</div>
+                                                    @endif
+                                                @endauth
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-        
+
                                 <!-- Coluna Direita: Botões de Documentos -->
                                 <div class="col-md-4 d-flex flex-column gap-3 p-5">
                                     <button class="btn w-100" style="background: #011835; color: white" data-bs-toggle="offcanvas" data-bs-target="#verManuscrito">
@@ -168,6 +266,18 @@
                                             <a href="{{ route('painel.avaliacao.avaliacao_revisorexterno', $artigo->id) }}" class="btn text-white mt-auto" style="background-color:#011835;">
                                                 Revisar artigo
                                             </a>
+                                        @endif
+                                    @endauth
+
+                                    @auth
+                                        @if (Auth::user()->tipo === 'editor_chefe' && $artigo->status === 'editado')
+                                            <form action="{{ route('artigos.publicar', $artigo->id) }}" method="POST" class="mt-auto"
+                                                onsubmit="return confirm('Publicar este artigo? Esta ação enviará email aos autores e fixa a data de publicação.');">
+                                                @csrf
+                                                <button type="submit" class="btn w-100 text-white" style="background-color:#198754;">
+                                                    <i class="fas fa-globe me-1"></i> Publicar artigo
+                                                </button>
+                                            </form>
                                         @endif
                                     @endauth
                                 </div>

@@ -36,16 +36,15 @@
                     </div>
                 </div>
             
-                <div class="table-responsive">
-                    <table id="tabelaAutores" class="table table-bordered align-middle table-bordered table-striped table-hover">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Nome</th>
-                                <th>Email</th>
-                                <th>Status</th>
-                                <th>Acções</th>
-                            </tr>
-                        </thead>
+                <table id="tabelaAutores" class="js-datatable table align-middle table-striped table-hover w-100">
+                    <thead class="table-light">
+                        <tr>
+                            <th data-priority="1">Nome</th>
+                            <th data-priority="3">Email</th>
+                            <th data-priority="2">Status</th>
+                            <th data-priority="1">Acções</th>
+                        </tr>
+                    </thead>
 
                         <tbody>
                             @foreach ($autor as $key => $value)
@@ -188,9 +187,8 @@
                                 </div>
                             @endforeach
                         </tbody>
-                    </table>
-                </div>
-                
+                </table>
+
             </div>
         </main>
     </div>

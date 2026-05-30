@@ -2,159 +2,99 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreArtigoRequest;
+use App\Http\Requests\UpdateArtigoStatusRequest;
+use App\Mail\ArtigoPublicadoMail;
+use App\Mail\NotificacaoEditorMail;
+use App\Mail\NotificacaoRevisorMail;
 use App\Models\Artigo;
 use App\Models\User;
-use Illuminate\Http\Request;
 use App\Notifications\EditorAtribuido;
-use App\Mail\NotificacaoRevisorMail;
-use App\Mail\NotificacaoEditorChefeMail;
-use App\Mail\NotificacaoEditorMail;
-use Illuminate\Support\Facades\Mail;
+use App\Services\SubmissaoService;
+use Exception;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Exception;
-
+use Illuminate\Support\Facades\Mail;
 
 class ArtigoController extends Controller
 {
-
-    // Controller listar todos os artigos
     public function index()
     {
-        $artigos = Artigo::with('revisor', 'avaliacoes', 'editor')->get();
+        $artigos = Artigo::with([
+            'avaliacoes',
+            'editor',
+            'autor',
+            'revisores',
+            'coautores',
+        ])->get();
+
         $revisores = User::where('tipo', 'revisor')->get();
         $revisoresExterno = User::where('tipo', 'revisor_externo')->get();
         $editores = User::where('tipo', 'editor')->get();
+
         return view('painel.artigos.index', compact('artigos', 'revisores', 'editores', 'revisoresExterno'));
     }
 
-    // Controller criar um novo artigo
-    public function store(Request $request)
+    public function store(StoreArtigoRequest $request, SubmissaoService $submissaoService)
     {
-        
-        $request->validate([
-            'titulo'         => 'required|string|max:200',
-            'resumo'         => 'required|string|max:2000',
-            'area'           => 'required|string|max:100',
-            'autor_nome'     => 'required|string|max:100',
-            'autor_email'    => 'required|email|max:100',
-            'coautores'      => 'nullable|string|max:1000',
-            'manuscrito'     => 'required|file|mimes:pdf|max:20000',
-            'carta'          => 'nullable|file|mimes:pdf,docx|max:5000',
-            'outros'         => 'nullable',
-            'originalidade'  => 'required|accepted',
-            'introducao'    => 'nullable|string',
-        ]);
-
         try {
             $autor = Auth::guard('autor')->user();
 
-            // Upload dos arquivos
-            $manuscritoPath = $request->file('manuscrito')->store('submissoes/manuscritos', 'public');
-            $cartaPath = $request->hasFile('carta') ? $request->file('carta')->store('submissoes/cartas', 'public') : null;
-
-            // Upload dos outros arquivos
-            $outrosPaths = [];
-            if ($request->hasFile('outros')) {
-                foreach ($request->file('outros') as $arquivo) {
-                    $outrosPaths[] = $arquivo->store('submissoes/outros', 'public');
-                }
-            }
-
-            // Inicialização das variáveis
-            $edicao_id = null;
-            $revisor_id = null;
-
-            // Criação do artigo
-            $artigo = Artigo::create([
-                'titulo'       => $request->titulo,
-                'resumo'       => $request->resumo,
-                'area'         => $request->area,
-                'autor_nome'   => $request->autor_nome,
-                'autor_email'  => $request->autor_email,
-                'coautores'    => $request->coautores,
-                'manuscrito'   => $manuscritoPath,
-                'carta'        => $cartaPath,
-                'outros'       => json_encode($outrosPaths),
-                'originalidade' => true,
-                'data_submissao' => now(),
-                'autor_id'      => $autor->id,
-                'status'        => $request->status ?? 'submetido',
-                'edicao_id'     => $edicao_id,
-                'revisor_id'    => $revisor_id,
-                'introducao'    => $request->introducao,
-            ]);
-
-            // Envio de e-mail para confirmação não está a funcionar
-           //Mail::to($artigo->autor_email)->queue(new ArtigoSubmetido($artigo));
-
-            // Notificação email para editor_chefe
-            $editores_chefe = User::where('tipo', 'editor_chefe')->get();
-            foreach ($editores_chefe as $editor) {
-                Mail::to($editor->email)->send(new NotificacaoEditorChefeMail($artigo));
-            }
-
-            // Notificação para admin
-            $admins = User::where('tipo', 'editor_chefe')->get();
-            foreach ($admins as $admin) {
-                $admin->notify(new \App\Notifications\NovaSubmissao($artigo));
-            }
+            $submissaoService->processar(
+                $request->validated(),
+                $autor,
+                [
+                    'manuscrito' => $request->file('manuscrito'),
+                    'carta'      => $request->file('carta'),
+                    'outros'     => $request->file('outros', []),
+                ]
+            );
 
             return redirect()->back()->with('success', 'Submissão enviada com sucesso!');
         } catch (Exception $e) {
-            /* Retorno com mensagem de erro */
+            Log::error('Erro ao cadastrar artigo', [
+                'exception' => $e->getMessage(),
+                'user_ip'   => $request->ip(),
+                'url'       => $request->fullUrl(),
+            ]);
+
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('error', 'Erro ao cadastrar artigo: ' . $e->getMessage());
-
-            /* Log de erro  */
-            Log::error('Erro ao cadastrar autor', [
-                'exception' => $e,
-                'request' => $request->except(['password']),
-                'user_ip' => $request->ip(),
-                'url' => $request->fullUrl(),
-            ]);
+                ->with('error', 'Erro ao cadastrar artigo. Tente novamente.');
         }
     }
 
-    // Controller listar todos os artigos
     public function show($id)
     {
-            // seleciona o artigo
-            $artigo = Artigo::with('autor')->find($id);
+        $artigo = Artigo::with([
+            'autor',
+            'editor',
+            'coautores',
+            'revisoresInternos',
+            'revisoresExternos',
+        ])->find($id);
 
-            // verifica se o artigo foi encontrado
-            if (!$artigo) {
-                return redirect()
-                    ->route('site.index');
-            }
+        if (! $artigo) {
+            return redirect()->route('site.index');
+        }
 
-            // seleciona o revisor_externo
-            $id_revisor_externo = $artigo->revisor_externo_id;
-
-            // seleciona o id do revisor
-            $id_revisor = $artigo->revisor_id;
-
-            // seleciona o id do editor
-            $id_editor = $artigo->editor_id;
-
-            $revisor_externo = User::where('id', $id_revisor_externo)->first();
-            $editor_cientifico = User::where('id', $id_editor)->first();
-            $revisor_cientifico = User::where('id', $id_revisor)->first();
-
-
-        return view('painel.artigos.show', compact('artigo', 'editor_cientifico', 'revisor_cientifico', 'revisor_externo'));
+        return view('painel.artigos.show', [
+            'artigo'             => $artigo,
+            'editor_cientifico'  => $artigo->editor,
+            'revisores_internos' => $artigo->revisoresInternos,
+            'revisores_externos' => $artigo->revisoresExternos,
+        ]);
     }
 
-    // Controller para atualizar o status do artigo
-    public function update(Request $request, $id)
+    public function update(UpdateArtigoStatusRequest $request, $id)
     {
-
         try {
             $artigo = Artigo::findOrFail($id);
+            $this->authorize('update', $artigo);
 
-            $artigo->update($request->only(['status']));
+            $artigo->update($request->validated());
 
             return redirect()->route('artigos.index')->with('sucesso', 'Artigo atualizado com sucesso!');
         } catch (\Exception $e) {
@@ -162,11 +102,12 @@ class ArtigoController extends Controller
         }
     }
 
-    // Controller para excluir o artigo
     public function destroy($id)
     {
         try {
             $artigo = Artigo::findOrFail($id);
+            $this->authorize('delete', $artigo);
+
             $artigo->delete();
             return redirect()->back()->with('success', 'Artigo excluído.');
         } catch (\Exception $e) {
@@ -174,100 +115,224 @@ class ArtigoController extends Controller
         }
     }
 
-    // Controller para atribuir o revisor externo
-    public function atribuirRevisorExterno(Request $request, $id){
+    public function atualizarCitacoes(Request $request, $id)
+    {
+        $request->validate([
+            'citacoes' => ['required', 'integer', 'min:0', 'max:1000000'],
+        ]);
 
-        try {
-            $request->validate([
-                'revisor_externo_id' => 'nullable|exists:users,id',
-            ]);
-
-            $artigo = Artigo::findOrFail($id);
-
-            // Se o usuário escolher "indefinido" ou deixar vazio, remove o revisoreditorexterno
-            $artigo->revisor_externo_id = $request->revisor_externo_id ?: null;
-            $artigo->save();
-
-            if ($request->revisor_externo_id) {
-                return redirect()->back()->with('success', 'Revisor Externo atribuído com sucesso.');
-            } else {
-                return redirect()->back()->with('success', 'Revisor Externo removido com sucesso.');
-            }
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            return redirect()->back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Ocorreu um erro ao atribuir o revisor: ' . $e->getMessage());
+        if (Auth::user()?->tipo !== 'editor_chefe') {
+            abort(403);
         }
+
+        $artigo = Artigo::findOrFail($id);
+        $artigo->update(['citacoes' => $request->integer('citacoes')]);
+
+        return redirect()->back()->with('success', 'Número de citações actualizado.');
     }
 
-    // Controller atribuir revisor
     public function atribuirRevisor(Request $request, $id)
     {
+        return $this->atribuirRevisorComTipo($request, $id, 'interno');
+    }
+
+    public function atribuirRevisorExterno(Request $request, $id)
+    {
+        return $this->atribuirRevisorComTipo($request, $id, 'externo');
+    }
+
+    /**
+     * Atribuição de revisor (interno ou externo) via pivot artigo_revisor.
+     * Suporta múltiplos revisores por artigo.
+     */
+    private function atribuirRevisorComTipo(Request $request, $id, string $tipo)
+    {
+        $campo = $tipo === 'interno' ? 'revisor_id' : 'revisor_externo_id';
+
         try {
             $request->validate([
-                'revisor_id' => 'nullable|exists:users,id',
+                $campo => ['nullable', 'exists:users,id'],
             ]);
 
             $artigo = Artigo::findOrFail($id);
+            $this->authorize('atribuirRevisor', $artigo);
 
-            // Se o usuário escolher "indefinido" ou deixar vazio, remove o revisor
-            $artigo->revisor_id = $request->revisor_id ?: null;;
-            $artigo->save();
+            $revisorId = $request->input($campo);
 
-            // Enviar e-mail somente se tiver revisor
-            if ($artigo->revisor) {
-                Mail::to($artigo->revisor->email)->send(new NotificacaoRevisorMail($artigo));
-
-                // Notificação via sistema Laravel
-                $artigo->revisor->notify(new \App\Notifications\RevisorAtribuido($artigo));
+            if (! $revisorId) {
+                return redirect()->back()->with('error', 'Indique um revisor válido.');
             }
 
-            if ($request->revisor_id) {
-                return redirect()->back()->with('success', 'Revisor atribuído com sucesso.');
-            } else {
-                return redirect()->back()->with('success', 'Revisor removido com sucesso.');
+            $this->verificarConflito($artigo, $revisorId);
+
+            $artigo->revisores()->syncWithoutDetaching([
+                $revisorId => [
+                    'tipo'            => $tipo,
+                    'data_atribuicao' => now(),
+                ],
+            ]);
+
+            $revisor = User::find($revisorId);
+            if ($revisor) {
+                Mail::to($revisor->email)->queue(new NotificacaoRevisorMail($artigo));
+                $revisor->notify(new \App\Notifications\RevisorAtribuido($artigo));
             }
+
+            $rotulo = $tipo === 'interno' ? 'Revisor' : 'Revisor externo';
+            return redirect()->back()->with('success', "{$rotulo} atribuído com sucesso.");
         } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()->back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Ocorreu um erro ao atribuir o revisor: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Ocorreu um erro ao atribuir o revisor.');
         }
     }
 
-    // Controller atribuir editor
+    /**
+     * Revisor declara que aceita ou recusa a revisão e se tem conflito.
+     */
+    public function responderConvite(Request $request, $artigoId)
+    {
+        $request->validate([
+            'aceitou_revisao'         => ['required', 'boolean'],
+            'declarou_sem_conflito'   => ['required', 'boolean'],
+        ]);
+
+        $artigo = Artigo::findOrFail($artigoId);
+        $userId = Auth::id();
+
+        $atribuicao = $artigo->revisores()->wherePivot('revisor_id', $userId)->first();
+        if (! $atribuicao) {
+            return redirect()->back()->with('error', 'Não tem convite pendente para este artigo.');
+        }
+
+        $artigo->revisores()->updateExistingPivot($userId, [
+            'aceitou_revisao'       => $request->boolean('aceitou_revisao'),
+            'declarou_sem_conflito' => $request->boolean('declarou_sem_conflito'),
+            'data_resposta'         => now(),
+        ]);
+
+        return redirect()->back()->with('success', 'Resposta registada.');
+    }
+
+    /**
+     * Editor só pode ser atribuído quando todas as avaliações exigidas estiverem concluídas.
+     */
     public function atribuirEditor(Request $request, $id)
     {
         try {
             $request->validate([
-                'editor_id' => 'nullable|exists:users,id',
+                'editor_id' => ['nullable', 'exists:users,id'],
             ]);
 
-            $artigo = Artigo::findOrFail($id);
+            $artigo = Artigo::with(['avaliacoes', 'avaliacaoRevisorExterno', 'revisoresInternos', 'revisoresExternos'])->findOrFail($id);
+            $this->authorize('atribuirEditor', $artigo);
 
-            // Verifica se já tem revisor atribuído
-            if (is_null($artigo->revisor_id)) {
-                return redirect()->back()->with('error', 'Este artigo não foi revisado, deve passar pela revisão primeiro!');
+            if ($problema = $this->validarGateRevisao($artigo)) {
+                return redirect()->back()->with('error', $problema);
             }
 
-            // Se o usuário escolher "indefinido", remove o editor
             $artigo->editor_id = $request->editor_id ?: null;
             $artigo->save();
 
-            // Enviar e-mail se tiver editor
             if ($artigo->editor) {
-                // Enviar e-mail formal
-                Mail::to($artigo->editor->email)->send(new NotificacaoEditorMail($artigo));
-
-                // Enviar notificação interna (database + email)
+                Mail::to($artigo->editor->email)->queue(new NotificacaoEditorMail($artigo));
                 $artigo->editor->notify(new EditorAtribuido($artigo));
             }
 
             return redirect()->back()->with('success', 'Editor atualizado com sucesso.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Erro ao atribuir editor: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Erro ao atribuir editor.');
         }
     }
-    
+
+    /**
+     * Editor-chefe publica o artigo. Define data_publicacao, notifica autor e coautores.
+     */
+    public function publicar($id)
+    {
+        $artigo = Artigo::with('autor', 'edicao', 'coautores')->findOrFail($id);
+        $this->authorize('atribuirEditor', $artigo);
+
+        if ($artigo->status !== 'editado') {
+            return redirect()->back()->with('error', 'O artigo precisa estar editado e atribuído a uma edição antes de ser publicado.');
+        }
+
+        if (! $artigo->edicao_id) {
+            return redirect()->back()->with('error', 'O artigo precisa estar atribuído a uma edição.');
+        }
+
+        $artigo->status          = 'Publicado';
+        $artigo->data_publicacao = now();
+        $artigo->save();
+
+        $emails = collect();
+        if ($artigo->autor) {
+            $emails->push($artigo->autor->email);
+        }
+        $emails = $emails
+            ->merge($artigo->coautores->pluck('email'))
+            ->filter()
+            ->unique()
+            ->values();
+
+        foreach ($emails as $email) {
+            Mail::to($email)->queue(new ArtigoPublicadoMail($artigo));
+        }
+
+        return redirect()->back()->with('success', 'Artigo publicado. Autor e coautores notificados.');
+    }
+
+    /**
+     * Verifica se o revisor partilha instituição com o autor (potencial conflito de interesses).
+     */
+    private function verificarConflito(Artigo $artigo, $revisorId): void
+    {
+        if (! $revisorId) {
+            return;
+        }
+
+        $revisor = User::find($revisorId);
+        $autor   = $artigo->autor;
+
+        if ($revisor && $autor && $revisor->universidade
+            && strcasecmp(trim($revisor->universidade), trim($autor->instituicao ?? '')) === 0) {
+            Log::warning('Possível conflito de interesses na atribuição de revisor', [
+                'artigo_id'   => $artigo->id,
+                'revisor_id'  => $revisorId,
+                'autor_id'    => $autor->id,
+                'instituicao' => $revisor->universidade,
+            ]);
+            session()->flash('warning', 'Atenção: o revisor partilha instituição com o autor. Verifique conflito de interesses.');
+        }
+    }
+
+    /**
+     * Confirma que ambas as avaliações (interna e externa) estão concluídas.
+     * Devolve mensagem de erro se o gate não estiver satisfeito; null caso contrário.
+     */
+    private function validarGateRevisao(Artigo $artigo): ?string
+    {
+        if ($artigo->revisoresInternos->isEmpty()) {
+            return 'Atribua pelo menos um revisor interno antes de avançar.';
+        }
+
+        if ($artigo->revisoresExternos->isEmpty()) {
+            return 'A revisão externa é obrigatória. Atribua pelo menos um revisor externo.';
+        }
+
+        $avaliacaoInterna = $artigo->avaliacoes->firstWhere('current', true);
+        if (! $avaliacaoInterna) {
+            return 'O revisor interno ainda não submeteu a avaliação.';
+        }
+
+        if ($avaliacaoInterna->veredito_revisor === 'revisão') {
+            return 'O revisor interno pediu revisão. Aguarde a resubmissão e nova avaliação.';
+        }
+
+        if (! $artigo->avaliacaoRevisorExterno) {
+            return 'O revisor externo ainda não submeteu a avaliação.';
+        }
+
+        return null;
+    }
 }
-
-

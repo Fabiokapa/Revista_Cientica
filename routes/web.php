@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Autor\AuthController;
-use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\{
     ProfileController,
     InicialController,
@@ -53,6 +52,8 @@ Route::get('/editorial/{id}', [InicialController::class, 'editorial'])->name('si
 
 Route::get('/artigo/{id}', [InicialController::class, 'artigo'])->name('site.artigo');
 
+Route::get('/artigo/{id}/download', [InicialController::class, 'downloadArtigo'])->name('site.artigo.download');
+
 Route::get('/buscar', [InicialController::class, 'buscar'])->name('site.buscar');
 
 Route::get('/sobre_equipa_editoral', [InicialController::class, 'equipa_editoral'])
@@ -65,7 +66,9 @@ Route::get('/normas_autores', [InicialController::class, 'normas_autores'])
 
 Route::get('/contacto', [InicialController::class, 'contacto'])->name('site.contacto');
 
-Route::post('/contato', [ContatoController::class, 'store'])->name('contacto.store');
+Route::post('/contato', [ContatoController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('contacto.store');
 
 Route::get('/politica_acesso_aberto_direito', [InicialController::class, 'politica_acesso'])
 ->name('site.politica_acesso_aberto_direito');
@@ -80,16 +83,19 @@ Route::get('/artigos/busca', [InicialController::class, 'buscar_artigo'])->name(
  */
 Route::get('/entrar', [InicialController::class, 'entrar'])->name('site.entrar');
  Route::get('/autor', [AutorController::class, 'create'])->name('site.autor');
-Route::post('/autor/cadastrar', [AutorController::class, 'store'])->name('autor.store');
+Route::post('/autor/cadastrar', [AutorController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('autor.store');
 
 
 /*
 |--------------------------------------------------------------------------
-| Painel de Autores Autenticados 
+| Painel de Autores Autenticados
 |--------------------------------------------------------------------------
 */
-Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('/entrar', [AuthController::class, 'login'])->name('login.submit');
+Route::post('/entrar', [AuthController::class, 'login'])
+    ->middleware('throttle:6,1')
+    ->name('login.submit');
 
 Route::middleware('auth:autor')->group(function () {
     Route::get('/autor/dashboard', [PainelAutorController::class, 'dashboard'])
@@ -116,6 +122,7 @@ Route::middleware('auth:autor')->group(function () {
 
     // Rota para enviar artigos
     Route::post('/artigos/enviar', [ArtigoController::class, 'store'])
+    ->middleware('throttle:10,1')
     ->name('autor.submissao');
     
     // Rota para ver detalhes da submissão
@@ -262,6 +269,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/artigos/{id}/editar', [ArtigoController::class, 'edit'])->name('artigos.edit');
 
     Route::delete('/artigos/{id}', [ArtigoController::class, 'destroy'])->name('artigos.destroy');
+
+    Route::post('/artigos/{id}/publicar', [ArtigoController::class, 'publicar'])
+        ->middleware('check.tipo:editor_chefe')
+        ->name('artigos.publicar');
+
+    Route::put('/artigos/{id}/citacoes', [ArtigoController::class, 'atualizarCitacoes'])
+        ->middleware('check.tipo:editor_chefe')
+        ->name('artigos.citacoes.update');
+
+    Route::post('/artigos/{id}/responder-convite', [ArtigoController::class, 'responderConvite'])
+        ->name('artigos.responderConvite');
 
 
 

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Models\Usuario;
 use App\Models\Edicao;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -77,8 +76,8 @@ class UsuarioController extends Controller
     // Editar usuário
     public function edit($id)
     {
-        $usuario = Usuario::findOrFail($id);
-        return view('usuarios.edit', compact('usuario'));
+        $usuario = User::findOrFail($id);
+        return view('painel.usuario.edit', compact('usuario'));
     }
 
     // Atualizar usuário
@@ -106,7 +105,7 @@ class UsuarioController extends Controller
     public function destroy($id)
     {
         try {
-            $usuario = user::findOrFail($id);
+            $usuario = User::findOrFail($id);
             $usuario->delete();
             return redirect()->route('painel.usuario.index')->with('success', 'Usuário excluir com sucesso.');
         } catch (\Exception $e) {

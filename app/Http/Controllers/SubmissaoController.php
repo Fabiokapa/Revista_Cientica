@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Avaliacao;
 use App\Models\Artigo;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
 use Exception;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class SubmissaoController extends Controller
 {
@@ -26,47 +25,64 @@ class SubmissaoController extends Controller
     {
 
         try {
+            // Buscar artigo + autorizar antes de qualquer validação ou upload
+            $artigo = Artigo::findOrFail($id);
+            $this->authorize('update', $artigo);
+
+            $disco       = config('submissoes.disco');
+            $pastas      = config('submissoes.pastas');
+            $limitesKb   = config('submissoes.limites_kb');
+
             // Validação
             $validated = $request->validate([
-                'titulo' => 'required|string|max:200',
-                'resumo' => 'required|string|max:2000',
-                'area' => 'required|string|max:100',
-                'autor_nome' => 'required|string|max:100',
-                'autor_email' => 'required|email|max:100',
-                'coautores' => 'nullable|string|max:2000',
-                'manuscrito' => 'nullable|file|mimes:pdf|max:5120', // 5MB
-                'carta' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
-                'outros.*' => 'nullable|file|max:10240', // até 10MB cada
+                'titulo'        => 'required|string|max:200',
+                'resumo'        => 'required|string|max:2000',
+                'area'          => 'required|string|max:100',
+                'autor_nome'    => 'required|string|max:100',
+                'autor_email'   => 'required|email|max:100',
+                'coautores'     => 'nullable|string|max:2000',
+                'manuscrito'    => 'nullable|file|mimes:pdf|max:' . $limitesKb['manuscrito'],
+                'carta'         => 'nullable|file|mimes:pdf,doc,docx|max:' . $limitesKb['carta'],
+                'outros'        => 'nullable|array|max:10',
+                'outros.*'      => 'file|max:' . $limitesKb['outros'],
                 'originalidade' => 'required|boolean',
             ]);
 
-            // Buscar artigo
-            $artigo = Artigo::findOrFail($id);
-
             // Atualizar dados
-            $artigo->titulo = $validated['titulo'];
-            $artigo->resumo = $validated['resumo'];
-            $artigo->area = $validated['area'];
-            $artigo->autor_nome = $validated['autor_nome'];
-            $artigo->autor_email = $validated['autor_email'];
-            $artigo->coautores = $validated['coautores'] ?? null;
+            $artigo->titulo        = $validated['titulo'];
+            $artigo->resumo        = $validated['resumo'];
+            $artigo->area          = $validated['area'];
+            $artigo->autor_nome    = $validated['autor_nome'];
+            $artigo->autor_email   = $validated['autor_email'];
+            $artigo->coautores     = $validated['coautores'] ?? null;
             $artigo->originalidade = $validated['originalidade'];
 
-            // Upload de arquivos
+            // Upload de manuscrito: substitui — apaga o anterior do disco
             if ($request->hasFile('manuscrito')) {
-                $artigo->manuscrito = $request->file('manuscrito')->store('artigos/manuscritos', 'public');
+                if ($artigo->manuscrito) {
+                    Storage::disk($disco)->delete($artigo->manuscrito);
+                }
+                $artigo->manuscrito = $request->file('manuscrito')->store($pastas['manuscrito'], $disco);
             }
 
+            // Upload de carta: substitui — apaga a anterior
             if ($request->hasFile('carta')) {
-                $artigo->carta = $request->file('carta')->store('artigos/cartas', 'public');
+                if ($artigo->carta) {
+                    Storage::disk($disco)->delete($artigo->carta);
+                }
+                $artigo->carta = $request->file('carta')->store($pastas['carta'], $disco);
             }
 
+            // Upload de outros: substitui — apaga todos os anteriores
             if ($request->hasFile('outros')) {
+                if (is_array($artigo->outros)) {
+                    Storage::disk($disco)->delete($artigo->outros);
+                }
                 $outrosPaths = [];
                 foreach ($request->file('outros') as $arquivo) {
-                    $outrosPaths[] = $arquivo->store('artigos/outros', 'public');
+                    $outrosPaths[] = $arquivo->store($pastas['outros'], $disco);
                 }
-                $artigo->outros = json_encode($outrosPaths);
+                $artigo->outros = $outrosPaths; // cast 'array' no model trata do JSON
             }
 
             $artigo->save();

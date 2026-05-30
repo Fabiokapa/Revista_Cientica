@@ -4,10 +4,11 @@ namespace App\Mail;
 
 use App\Models\Artigo;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-class ArtigoSubmetido extends Mailable
+class ArtigoSubmetido extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 

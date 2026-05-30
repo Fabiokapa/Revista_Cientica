@@ -35,18 +35,17 @@
                     </div>
                 </div>
         
-                <div class="table-responsive">
-                    <table id="tabelaEdicoes" class="table table-bordered align-middle table-bordered table-striped table-hover">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Img</th>
-                                <th>Volume</th>
-                                <th>Volume numero</th>
-                                <th>Numero</th>
-                                <th>Acções</th>
-                            </tr>
-                        </thead>
-
+                <table id="tabelaEdicoes" class="js-datatable table align-middle table-striped table-hover w-100">
+                    <thead class="table-light">
+                        <tr>
+                            <th data-priority="3">Img</th>
+                            <th data-priority="1">Volume</th>
+                            <th data-priority="3">Volume numero</th>
+                            <th data-priority="2">Numero</th>
+                            <th data-priority="1">Acções</th>
+                        </tr>
+                    </thead>
+                    <tbody>
                             @foreach ($edicoes as $key => $value)
                                 <tr>
                                     <td><img src="{{ asset('storage/' .$value->banner_edicao)}}" alt="" width="30px"></td>
@@ -189,8 +188,7 @@
                                 </div>
                             @endforeach
                         </tbody>
-                    </table>
-                </div>
+                </table>
             </div>
         </main>
     </div>

@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Avaliacao extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'avaliacoes';
     protected $fillable = [
@@ -15,10 +16,6 @@ class Avaliacao extends Model
         'revisor_id',
         'veredito_revisor',
         'veredito_editor',
-        'originalidade',
-        'relevancia',
-        'clareza',
-        'metodologia',
         'criterio_originalidade',
         'criterio_relevancia',
         'criterio_clareza',
@@ -26,6 +23,12 @@ class Avaliacao extends Model
         'comentarios',
         'data_avaliacao',
         'status',
+        'current',
+    ];
+
+    protected $casts = [
+        'current'        => 'boolean',
+        'data_avaliacao' => 'date',
     ];
 
     public function artigo()
@@ -35,6 +38,11 @@ class Avaliacao extends Model
 
     public function revisor()
     {
-        return $this->belongsTo(Revisor::class);
+        return $this->belongsTo(User::class, 'revisor_id');
+    }
+
+    public function scopeCurrent($query)
+    {
+        return $query->where('current', true);
     }
 }

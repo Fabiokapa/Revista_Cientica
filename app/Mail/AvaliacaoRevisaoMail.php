@@ -2,41 +2,36 @@
 
 namespace App\Mail;
 
+use App\Models\Artigo;
+use App\Models\Avaliacao;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-class AvaliacaoRevisaoMail extends Mailable
+class AvaliacaoRevisaoMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
-    /**
-     * Create a new message instance.
-     */
-    public function __construct()
-    {
-        //
-    }
+    public function __construct(public Avaliacao $avaliacao, public Artigo $artigo) {}
 
-    /**
-     * Get the message envelope.
-     */
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Avaliacao Revisao Mail',
+            subject: '[Vanguarda académica] Pedido de revisão da avaliação',
         );
     }
 
-    /**
-     * Get the message content definition.
-     */
     public function content(): Content
     {
         return new Content(
             markdown: 'emails.avaliacoes.revisao',
+            with: [
+                'avaliacao' => $this->avaliacao,
+                'artigo'    => $this->artigo,
+            ],
         );
     }
 

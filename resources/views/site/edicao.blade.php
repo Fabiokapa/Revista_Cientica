@@ -50,7 +50,7 @@
                                 
                                 <!----- Botão para baixar o PDF do artigo ----->
                                 @if($artigo->artigo_revisado)
-                                    <a href="{{ asset('storage/'.$artigo->artigo_revisado) }}" class="btn btn-sm btn-outline-success"  download>
+                                    <a href="{{ route('site.artigo.download', $artigo->id) }}" class="btn btn-sm btn-outline-success">
                                         <i class="bi bi-download"></i> Baixar PDF
                                     </a>
                                 @endif

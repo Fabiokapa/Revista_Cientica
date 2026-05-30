@@ -30,16 +30,15 @@
                         </div>
                     </div>
                 
-                    <div class="table-responsive">
-                        <table id="tabelaRevisor" class="table table-bordered align-middle">
-                            <thead class="table-light">
+                    <table class="js-datatable table align-middle table-striped table-hover w-100">
+                        <thead class="table-light">
                             <tr>
-                                <th>Nome artigo</th>
-                                <th>Status</th>
-                                <th>Criterio de relevancia</th>
-                                <th>Acções</th>
+                                <th data-priority="1">Nome artigo</th>
+                                <th data-priority="2">Status</th>
+                                <th data-priority="3">Criterio de relevancia</th>
+                                <th data-priority="1">Acções</th>
                             </tr>
-                            </thead>
+                        </thead>
 
                             <tbody>
                                 @foreach ($avaliacao as $key => $value)
@@ -64,8 +63,7 @@
                                     </tr>
                                 @endforeach
                             </tbody>
-                        </table>
-                    </div>
+                    </table>
                 </div>
             </main>
         </div>

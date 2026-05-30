@@ -30,16 +30,15 @@
                         <div class="alert alert-danger">{{ session('error') }}</div>
                     @endif
 
-                    <div class="table-responsive">
-                        <table id="meus_artigos" class="table table-bordered align-middle">
-                            <thead class="table-light">
+                    <table class="js-datatable table align-middle table-striped table-hover w-100">
+                        <thead class="table-light">
                             <tr>
-                                <th>Título</th>
-                                <th>Status</th>
-                                <th>D/ submissão</th>
-                                <th>Acções</th>
+                                <th data-priority="1">Título</th>
+                                <th data-priority="2">Status</th>
+                                <th data-priority="3">D/ submissão</th>
+                                <th data-priority="1">Acções</th>
                             </tr>
-                            </thead>
+                        </thead>
                             <tbody>
                                 @foreach ($artigos as $key => $value)
                                     <tr>
@@ -95,8 +94,7 @@
                                     </div>
                                 @endforeach
                             </tbody>
-                        </table>
-                    </div>
+                    </table>
                 </div>
             </section>
         </main>

@@ -2,19 +2,21 @@
 
 namespace App\Mail;
 
+use App\Models\Artigo;
+use App\Models\Avaliacao;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-class AvaliacaoAprovadaMail extends Mailable
+class AvaliacaoAprovadaMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
-    /**
-     * Get the message envelope.
-     */
+    public function __construct(public Avaliacao $avaliacao, public Artigo $artigo) {}
+
     public function envelope(): Envelope
     {
         return new Envelope(
@@ -22,13 +24,14 @@ class AvaliacaoAprovadaMail extends Mailable
         );
     }
 
-    /**
-     * Get the message content definition.
-     */
     public function content(): Content
     {
         return new Content(
             markdown: 'emails.avaliacoes.aprovada',
+            with: [
+                'avaliacao' => $this->avaliacao,
+                'artigo'    => $this->artigo,
+            ],
         );
     }
 

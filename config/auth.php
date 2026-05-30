@@ -41,19 +41,9 @@ return [
             'provider' => 'users',
         ],
 
-        'revisor' => [
-            'driver' => 'session',
-            'provider' => 'revisors',
-        ],
-        
-        'autor' => [ // Novo guard
+        'autor' => [
             'driver' => 'session',
             'provider' => 'autores',
-        ],
-
-        'revisor' => [
-            'driver' => 'session',
-            'provider' => 'users', // Novo revisores
         ],
     ],
 
@@ -80,7 +70,7 @@ return [
             'model' => env('AUTH_MODEL', App\Models\User::class),
         ],
 
-        'autores' => [ // Novo provider
+        'autores' => [
             'driver' => 'eloquent',
             'model' => App\Models\Autor::class,
         ],
@@ -89,21 +79,6 @@ return [
             'driver' => 'eloquent',
             'model' => App\Models\Revisor::class,
         ],
-
-        'admin' => [
-            'driver' => 'session',
-            'provider' => 'users', 
-        ],
-
-        'editor' => [
-            'driver' => 'session',
-            'provider' => 'users', // ou outro provider específico
-        ],
-        
-        // 'users' => [
-        //     'driver' => 'database',
-        //     'table' => 'users',
-        // ],
     ],
 
     /*

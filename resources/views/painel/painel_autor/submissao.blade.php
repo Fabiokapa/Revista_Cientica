@@ -74,12 +74,81 @@
                                 @enderror
                             </div>
 
-                            <div class="mb-3">
-                                <label for="coautores" class="form-label">Coautores (nome e e-mail, um por linha)</label>
-                                <textarea class="form-control" id="coautores" name="coautores" rows="2" placeholder="Exemplo: Maria Oliveira - maria@email.com" value="{{old('coautores')}}"></textarea>
+                            <div class="mb-3" x-data='{ coautores: @json(old("coautores", [])) }'>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="form-label mb-0">Coautores</label>
+                                    <button type="button" class="btn btn-sm btn-outline-primary"
+                                        @click="coautores.push({ nome: '', email: '', orcid: '', instituicao: '', autor_correspondente: false })">
+                                        + Adicionar coautor
+                                    </button>
+                                </div>
+
+                                <p class="text-muted small mb-2">Cada coautor receberá notificações sobre o estado do artigo. ORCID é opcional mas recomendado para indexação.</p>
+
+                                <template x-if="coautores.length === 0">
+                                    <p class="text-muted small fst-italic">Nenhum coautor adicionado.</p>
+                                </template>
+
+                                <template x-for="(coautor, i) in coautores" :key="i">
+                                    <div class="card p-3 mb-2 border bg-light">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <strong x-text="'Coautor ' + (i + 1)"></strong>
+                                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                                @click="coautores.splice(i, 1)">
+                                                Remover
+                                            </button>
+                                        </div>
+                                        <div class="row g-2">
+                                            <div class="col-md-6">
+                                                <input type="text" class="form-control"
+                                                    :name="`coautores[${i}][nome]`"
+                                                    placeholder="Nome completo"
+                                                    x-model="coautor.nome" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <input type="email" class="form-control"
+                                                    :name="`coautores[${i}][email]`"
+                                                    placeholder="Email"
+                                                    x-model="coautor.email" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <input type="text" class="form-control"
+                                                    :name="`coautores[${i}][orcid]`"
+                                                    placeholder="ORCID (0000-0000-0000-0000)"
+                                                    pattern="\d{4}-\d{4}-\d{4}-\d{3}[\dX]"
+                                                    x-model="coautor.orcid">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <input type="text" class="form-control"
+                                                    :name="`coautores[${i}][instituicao]`"
+                                                    placeholder="Instituição"
+                                                    x-model="coautor.instituicao">
+                                            </div>
+                                            <div class="col-12">
+                                                <input type="hidden" :name="`coautores[${i}][autor_correspondente]`" value="0">
+                                                <div class="form-check">
+                                                    <input type="checkbox" class="form-check-input"
+                                                        :id="`coautor_${i}_correspondente`"
+                                                        :name="`coautores[${i}][autor_correspondente]`"
+                                                        value="1"
+                                                        x-model="coautor.autor_correspondente">
+                                                    <label class="form-check-label" :for="`coautor_${i}_correspondente`">
+                                                        Autor correspondente
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+
                                 @error('coautores')
-                                    <span class="text-danger">{{$message}}</span>
+                                    <span class="text-danger d-block mt-1">{{ $message }}</span>
                                 @enderror
+                                @foreach ($errors->get('coautores.*') as $key => $messages)
+                                    @foreach ($messages as $message)
+                                        <span class="text-danger d-block small">{{ $key }}: {{ $message }}</span>
+                                    @endforeach
+                                @endforeach
                             </div>
                         </div>
 

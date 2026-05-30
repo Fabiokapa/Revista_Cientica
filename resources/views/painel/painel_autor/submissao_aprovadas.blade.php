@@ -20,16 +20,15 @@
                 <div class="container painel-container">
                     <h3 class="mb-3" style="color: #011835">Todas as submissões aprovadas</h3>
 
-                    <div class="table-responsive">
-                        <table id="meus_artigos" class="table table-bordered align-middle">
-                            <thead class="table-light">
+                    <table class="js-datatable table align-middle table-striped table-hover w-100">
+                        <thead class="table-light">
                             <tr>
-                                <th>Título</th>
-                                <th>Status</th>
-                                <th>Data de submissão</th>
-                                <th>Acções</th>
+                                <th data-priority="1">Título</th>
+                                <th data-priority="2">Status</th>
+                                <th data-priority="3">Data de submissão</th>
+                                <th data-priority="1">Acções</th>
                             </tr>
-                            </thead>
+                        </thead>
                             <tbody>
                                 @foreach ($artigos_aprovado as $key => $value)
                                     <tr>
@@ -85,8 +84,7 @@
                                     </div>
                                 @endforeach
                             </tbody>
-                        </table>
-                    </div>
+                    </table>
                 </div>
             </section>
         </main>

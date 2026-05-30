@@ -31,28 +31,26 @@
                         </div>
                     </div>
 
-                    <div class="table-responsive">
-                        <table id="tabelaRevisor" class="table table-bordered align-middle">
-                            <thead class="table-light">
-                            <tr>
-                                <th>Nome artigo</th>
-                                <th>Veredito revisor</th>
-                                <th>Veredito editor</th>
-                                <th>Status</th>
-                                <th>Criterio de relevancia</th>
-                                <th>Acções</th>
-                            </tr>
-                            </thead>
-                            
-                            @if (session('success'))
-                                <div class="alert alert-success">{{ session('success') }}</div>
-                            @endif
-            
-                            @if (session('error'))
-                                <div class="alert alert-danger">{{ session('error') }}</div>
-                            @endif
+                    @if (session('success'))
+                        <div class="alert alert-success">{{ session('success') }}</div>
+                    @endif
 
-                            <tbody>
+                    @if (session('error'))
+                        <div class="alert alert-danger">{{ session('error') }}</div>
+                    @endif
+
+                    <table class="js-datatable table align-middle table-striped table-hover w-100">
+                        <thead class="table-light">
+                            <tr>
+                                <th data-priority="1">Nome artigo</th>
+                                <th data-priority="3">Veredito revisor</th>
+                                <th data-priority="3">Veredito editor</th>
+                                <th data-priority="2">Status</th>
+                                <th data-priority="4">Criterio de relevancia</th>
+                                <th data-priority="1">Acções</th>
+                            </tr>
+                        </thead>
+                        <tbody>
                                 @foreach ($avaliacao as $key => $value)
                                     <tr>
                                         <td><a href="#">{{ $value->artigo->titulo }}</a></td>
@@ -77,8 +75,7 @@
                                     </tr>
                                 @endforeach
                             </tbody>
-                        </table>
-                    </div>
+                    </table>
                 </div>
             </main>
         </div>

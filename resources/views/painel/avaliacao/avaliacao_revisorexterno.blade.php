@@ -35,9 +35,10 @@
                             <div class="card p-4 shadow-sm">
                                 <h4 class="mb-3"><i class="fas fa-file-alt me-2"></i>Detalhes do artigo</h4>
                                 <p><strong>Título: </strong>{{$artigo->titulo}}</p>
-                                <p><strong>Autor: </strong> {{$artigo->autor_nome}}</p>
-                                <p><strong>Data de submissão: </strong> {{$artigo->data_submissao}}</p>
+                                <p><strong>Área: </strong>{{$artigo->area}}</p>
+                                <p><strong>Data de submissão: </strong>{{ optional($artigo->data_submissao)->format('d-m-Y') ?? '—' }}</p>
                                 <p><strong>Resumo: </strong>{{$artigo->resumo}}</p>
+                                <p class="text-muted small mt-3"><i class="fas fa-user-secret me-1"></i>Avaliação cega: a identidade do autor é ocultada para garantir imparcialidade.</p>
                             </div>
                         </div>
 

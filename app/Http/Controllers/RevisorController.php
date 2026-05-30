@@ -70,7 +70,6 @@ class RevisorController extends Controller
             return redirect()->route('revisores.index')->with('success', 'Revisor criado com sucesso!');
         } catch (\Exception $e) {
             Log::error('Erro ao criar autor: ' . $e->getMessage());
-            dd($e);
             return redirect()->back()->with('error', 'Erro ao criar autor. Tente novamente.');
         }
     }

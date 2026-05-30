@@ -72,34 +72,32 @@
                     </div>
     
                     @if($edicao->artigos->count() > 0)
-                        <div class="table-responsive">
-                            <table class="table table-bordered table-striped table-hover align-middle">
-                                <thead class="table-light">
+                        <table class="js-datatable table table-striped table-hover align-middle w-100">
+                            <thead class="table-light">
+                                <tr>
+                                    <th data-priority="1">Título</th>
+                                    <th data-priority="2">Autores</th>
+                                    <th data-priority="1">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($edicao->artigos as $artigo)
                                     <tr>
-                                        <th>Título</th>
-                                        <th>Autores</th>
-                                        <th>Estado</th>
+                                        <td>{{ $artigo->titulo }}</td>
+                                        <td>{{ $artigo->autor_nome }}</td>
+                                        <td>
+                                            @if($artigo->status === 'aceito')
+                                                <span class="badge bg-success">Aprovado</span>
+                                            @elseif($artigo->status === 'submetido')
+                                                <span class="badge bg-warning text-dark">Pendente</span>
+                                            @else
+                                                <span class="badge bg-warning">Submetido</span>
+                                            @endif
+                                        </td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($edicao->artigos as $artigo)
-                                        <tr>
-                                            <td>{{ $artigo->titulo }}</td>
-                                            <td>{{ $artigo->autor_nome }}</td>
-                                            <td>
-                                                @if($artigo->status === 'aceito')
-                                                    <span class="badge bg-success">Aprovado</span>
-                                                @elseif($artigo->status === 'submetido')
-                                                    <span class="badge bg-warning text-dark">Pendente</span>
-                                                @else
-                                                    <span class="badge bg-warning">Submetido</span>
-                                                @endif
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
+                                @endforeach
+                            </tbody>
+                        </table>
                     @else
                         <p class="text-muted">Nenhum artigo foi vinculado a esta edição.</p>
                     @endif

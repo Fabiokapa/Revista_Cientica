@@ -6,8 +6,12 @@ use App\Models\Edicao;
 use App\Models\Indexador;
 use App\Models\Revista;
 use App\Models\Artigo;
+use App\Models\MetricaDiaria;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 
 class InicialController extends Controller
@@ -32,24 +36,111 @@ class InicialController extends Controller
             ->get();
         }
 
+        // Artigos publicados/aceitos disponíveis no site (base para destaques)
+        $publicados = Artigo::with('autor')
+            ->whereIn('status', ['Aceito', 'Publicado']);
+
+        // Recomendado: último publicado (mais recente por data_publicacao, fallback created_at)
+        $recomendado = (clone $publicados)
+            ->orderByDesc('data_publicacao')
+            ->orderByDesc('created_at')
+            ->first();
+
+        // Mais lidos: top 2 por nº de acessos (excluindo o recomendado para não repetir)
+        $maisLidos = (clone $publicados)
+            ->when($recomendado, fn ($q) => $q->where('id', '!=', $recomendado->id))
+            ->orderByDesc('acessos')
+            ->orderByDesc('created_at')
+            ->take(2)
+            ->get();
+
         // Busca todos os indexadores
         $indexadores = Indexador::all();
 
-        return view('site.index', compact('edicaoAtual', 'revsita', 'artigos', 'edicoes', 'indexadores'));
+        return view('site.index', compact('edicaoAtual', 'revsita', 'artigos', 'edicoes', 'indexadores', 'recomendado', 'maisLidos'));
     }
 
     public function edicoes()
     {
         // Buscar todas as edições já com os artigos
         $edicoes = Edicao::with('artigos')->get();
-        return view('site.edicoes', compact('edicoes'));
+
+        // Destaques globais (mesma lógica da home)
+        $publicados = Artigo::with('autor')
+            ->whereIn('status', ['Aceito', 'Publicado']);
+
+        $recomendado = (clone $publicados)
+            ->orderByDesc('data_publicacao')
+            ->orderByDesc('created_at')
+            ->first();
+
+        $maisLidos = (clone $publicados)
+            ->when($recomendado, fn ($q) => $q->where('id', '!=', $recomendado->id))
+            ->orderByDesc('acessos')
+            ->orderByDesc('created_at')
+            ->take(2)
+            ->get();
+
+        return view('site.edicoes', compact('edicoes', 'recomendado', 'maisLidos'));
     }
 
     public function indexacao_metricas()
     {
-        // Busca todos os indexadores
         $indexadores = Indexador::all();
-        return view('site.indexacacao_metricas', compact('indexadores'));
+
+        // Totais agregados (ao vivo)
+        $totalAcessos     = (int) Artigo::sum('acessos');
+        $totalDownloads   = (int) Artigo::sum('downloads');
+        $totalCitacoes    = (int) Artigo::sum('citacoes');
+        $artigosPublicados = Artigo::whereIn('status', ['Aceito', 'Publicado'])->count();
+
+        // Fator de impacto: citações dos últimos 2 anos / artigos publicados nos últimos 2 anos.
+        // Se não houver artigos no período, evita divisão por zero.
+        $doisAnosAtras = Carbon::now()->subYears(2)->startOfDay();
+        $citacoes2Anos = (int) Artigo::where('updated_at', '>=', $doisAnosAtras)->sum('citacoes');
+        $artigos2Anos  = Artigo::whereIn('status', ['Aceito', 'Publicado'])
+            ->where('data_publicacao', '>=', $doisAnosAtras)
+            ->count();
+        $fatorImpacto = $artigos2Anos > 0
+            ? round($citacoes2Anos / $artigos2Anos, 2)
+            : 0.0;
+
+        // Evolução: snapshots dos últimos 30 dias para o gráfico
+        $evolucao = MetricaDiaria::orderBy('data')
+            ->where('data', '>=', Carbon::now()->subDays(30)->startOfDay())
+            ->get();
+
+        $grafico = [
+            'labels'    => $evolucao->pluck('data')->map(fn ($d) => $d->format('d/m'))->values(),
+            'acessos'   => $evolucao->pluck('total_acessos')->values(),
+            'downloads' => $evolucao->pluck('total_downloads')->values(),
+        ];
+
+        return view('site.indexacacao_metricas', compact(
+            'indexadores',
+            'totalAcessos',
+            'totalDownloads',
+            'totalCitacoes',
+            'artigosPublicados',
+            'fatorImpacto',
+            'grafico'
+        ));
+    }
+
+    public function downloadArtigo($id): BinaryFileResponse|\Illuminate\Http\RedirectResponse
+    {
+        $artigo = Artigo::findOrFail($id);
+
+        $caminho = $artigo->artigo_revisado ?: $artigo->manuscrito;
+        if (! $caminho || ! Storage::disk('public')->exists($caminho)) {
+            abort(404, 'Ficheiro não disponível.');
+        }
+
+        $artigo->increment('downloads');
+
+        $nomeFicheiro = \Illuminate\Support\Str::slug($artigo->titulo) . '.pdf';
+
+        return response()->download(Storage::disk('public')->path($caminho), $nomeFicheiro);
     }
 
     public function edicao($id)
@@ -122,6 +213,7 @@ class InicialController extends Controller
     public function artigo($id)
     {
         $artigo = Artigo::with('edicao')->findOrFail($id);
+        $artigo->increment('acessos');
         return view('site.artigo', compact('artigo'));
     }
 

@@ -61,7 +61,7 @@
                 <hr>
 
                 <div class="conteiner-baixar-artigo">
-                    <a href="{{ asset('storage/'.$artigo->artigo_revisado) }}" class="btn" download="" target="_blank"><i class="bi bi-file-earmark-pdf"></i> Baixar PDF</a>
+                    <a href="{{ route('site.artigo.download', $artigo->id) }}" class="btn"><i class="bi bi-file-earmark-pdf"></i> Baixar PDF</a>
                 </div>
             </div>
         </section>

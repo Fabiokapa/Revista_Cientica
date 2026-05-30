@@ -2,312 +2,281 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AvaliacaoEditRequest;
+use App\Http\Requests\StoreAvaliacaoExternaRequest;
+use App\Http\Requests\StoreAvaliacaoRequest;
+use App\Mail\ArtigoAprovadoMail;
+use App\Mail\ArtigoRejeitadoMail;
+use App\Mail\AvaliacaoAprovadaMail;
+use App\Mail\AvaliacaoRevisaoMail;
 use App\Models\Artigo;
 use App\Models\Avaliacao;
 use App\Models\AvaliacaoRevisorExterno;
 use App\Models\Edicao;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 
 class AvaliacaoController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    private const NOTA_LIMIAR_REVISAO = 6;
+
     public function index()
     {
-        $avaliacao = Avaliacao::where('veredito_revisor', 'aprovado')->get();
+        $avaliacao = Avaliacao::with('artigo')
+            ->current()
+            ->where('veredito_revisor', 'aprovado')
+            ->get();
         return view('painel.avaliacao.index', compact('avaliacao'));
     }
 
-    protected function validarDados(Request $request)
+    public function store(StoreAvaliacaoRequest $request)
     {
-        return $request->validate([
-            'artigo_id'              => 'required|exists:artigos,id',
-            'revisor_id'             => 'required|exists:users,id',
-            'comentarios'            => 'nullable|string|max:2000',
-            'criterio_originalidade' => 'required|integer|min:1|max:5',
-            'criterio_relevancia'    => 'required|integer|min:1|max:5',
-            'criterio_clareza'       => 'required|integer|min:1|max:5',
-            'data_avaliacao'         => 'required|date',
-            'nota_final' =>  'required|integer|max:15',
-        ]);
-    }
+        $dados = $this->prepararDadosAvaliacao($request->validated());
 
-    public function store(Request $request)
-    {
-        $dados = $this->validarDados($request);
+        $artigo = Artigo::findOrFail($dados['artigo_id']);
+        $this->authorize('create', [Avaliacao::class, $artigo]);
 
-        // Calcula soma total
-        $soma = $dados['criterio_originalidade'] + $dados['criterio_relevancia'] + $dados['criterio_clareza'];
+        $avaliacao = DB::transaction(function () use ($dados) {
+            // Desmarca avaliações anteriores deste artigo+revisor para que `current` aponte apenas à mais nova
+            Avaliacao::where('artigo_id', $dados['artigo_id'])
+                ->where('revisor_id', $dados['revisor_id'])
+                ->update(['current' => false]);
 
-        // Define decisão automaticamente
-        $dados['veredito_revisor'] = $soma <= 6 ? 'revisão' : 'aprovado';
-
-        $avaliacao = Avaliacao::create($dados);
-
-        // Atualiza status do artigo com base no veredito
-        $this->atualizarStatusArtigo(
-            $dados['artigo_id'],
-            $dados['veredito_revisor']
-        );
-
-        $this->notificarResponsavel($avaliacao);
-
-        return redirect()->back()->with(
-            'success',
-            $soma <= 6
-                ? 'Submissão avaliada com sucesso, o artigo foi enviado para revisão.'
-                : 'Submissão avaliada com sucesso, o artigo foi enviado para edição.'
-        );
-    }
-
-
-    public function update(Request $request, Avaliacao $avaliacao)
-    {
-        $dados = $this->validarDados($request);
-
-        $soma = $dados['criterio_originalidade'] 
-        + $dados['criterio_relevancia'] 
-        + $dados['criterio_clareza'];
-
-        $dados['veredito_revisor'] = $soma <= 6 ? 'revisão' : 'aprovado';
-
-        $avaliacao->update($dados);
+            return Avaliacao::create($dados + ['current' => true]);
+        });
 
         $this->atualizarStatusArtigo($dados['artigo_id'], $dados['veredito_revisor']);
- 
-        // Notifica de acordo com a nota
+        $this->notificarResponsavel($avaliacao);
+
+        return redirect()->back()->with('success', $this->mensagemAvaliacao($dados['veredito_revisor']));
+    }
+
+    public function update(StoreAvaliacaoRequest $request, Avaliacao $avaliacao)
+    {
+        $this->authorize('update', $avaliacao);
+
+        $dados = $this->prepararDadosAvaliacao($request->validated());
+
+        DB::transaction(function () use ($avaliacao, $dados) {
+            // Garante invariante: apenas a avaliação que está a ser editada fica current para este artigo+revisor
+            Avaliacao::where('artigo_id', $dados['artigo_id'])
+                ->where('revisor_id', $dados['revisor_id'])
+                ->where('id', '!=', $avaliacao->id)
+                ->update(['current' => false]);
+
+            $avaliacao->update($dados + ['current' => true]);
+        });
+
+        $this->atualizarStatusArtigo($dados['artigo_id'], $dados['veredito_revisor']);
         $this->notificarResponsavel($avaliacao);
 
         return redirect()->back()->with('success', 'Actualização feita com sucesso.');
     }
 
-    protected function notificarResponsavel(Avaliacao $avaliacao)
+    /**
+     * Centraliza o cálculo da nota: ignora o input do utilizador e calcula a partir dos critérios.
+     * Garante coerência entre veredito, nota_final e notificação.
+     */
+    private function prepararDadosAvaliacao(array $dados): array
+    {
+        $soma = $dados['criterio_originalidade']
+              + $dados['criterio_relevancia']
+              + $dados['criterio_clareza'];
+
+        $dados['nota_final']       = $soma;
+        $dados['veredito_revisor'] = $soma <= self::NOTA_LIMIAR_REVISAO ? 'revisão' : 'aprovado';
+
+        return $dados;
+    }
+
+    private function mensagemAvaliacao(string $veredito): string
+    {
+        return $veredito === 'revisão'
+            ? 'Submissão avaliada com sucesso, o artigo foi enviado para revisão.'
+            : 'Submissão avaliada com sucesso, o artigo foi enviado para edição.';
+    }
+
+    protected function notificarResponsavel(Avaliacao $avaliacao): void
     {
         $artigo = $avaliacao->artigo;
 
-        if ($avaliacao->nota_final <= 6) {
-                // Notificar AUTOR
-                $autor = $artigo->autor;
-
-                if ($autor) {
-                    // Notificar AUTOR
-                    Mail::to($autor->email)->send(new \App\Mail\AvaliacaoRevisaoMail($avaliacao, $artigo));
-                }
-
-            } else {
-                // Notificar EDITOR
-                $editor = $artigo->editor;
-
-                if ($editor) {
-                    Mail::to($editor->email)->send(new \App\Mail\AvaliacaoAprovadaMail($avaliacao, $artigo));
-                }
+        if ($avaliacao->veredito_revisor === 'revisão') {
+            $autor = $artigo->autor;
+            if ($autor) {
+                Mail::to($autor->email)->queue(new AvaliacaoRevisaoMail($avaliacao, $artigo));
             }
-    }
-
-    protected function atualizarStatusArtigo($artigoId, $veredito)
-    {
-        $artigo = Artigo::findOrFail($artigoId);
-
-        if ($veredito === 'revisão') {
-            $artigo->status = 'revisão';
-        } else {
-            $artigo->status = 'aprovado';
+            return;
         }
 
+        $editor = $artigo->editor;
+        if ($editor) {
+            Mail::to($editor->email)->queue(new AvaliacaoAprovadaMail($avaliacao, $artigo));
+        }
+    }
+
+    protected function atualizarStatusArtigo($artigoId, $veredito): void
+    {
+        $artigo = Artigo::findOrFail($artigoId);
+        $artigo->status = $veredito === 'revisão' ? 'revisão' : 'aprovado';
         $artigo->save();
     }
 
-
-    /**
-     * Display the specified resource.
-     */
     public function listarPorStatus()
     {
-        $aceitos = Avaliacao::with('artigo')
-            ->where('status', 'aceito')
-            ->get();
-
-        $rejeitados = Avaliacao::with('artigo')
-            ->where('status', 'rejeitado')
-            ->get();
-
-        $revisao = Avaliacao::with('artigo')
-            ->where('status', 'revisao')
-            ->get();
+        $aceitos    = Avaliacao::with('artigo')->current()->where('status', 'aceito')->get();
+        $rejeitados = Avaliacao::with('artigo')->current()->where('status', 'rejeitado')->get();
+        $revisao    = Avaliacao::with('artigo')->current()->where('status', 'revisao')->get();
 
         return view('painel.avaliacao.status', compact('aceitos', 'rejeitados', 'revisao'));
     }
 
-    /**
-     * Display the specified resource.
-    */
     public function artigosAvaliadosPorEditor()
     {
-        $editorId = Auth::id();
-
-        // Artigos que possuem uma avaliação feita pelo editor logado
-        $avaliacoes = Avaliacao::with('artigo') 
-            ->where('avaliado_por', $editorId)
+        $avaliacoes = Avaliacao::with('artigo')
+            ->current()
+            ->where('avaliado_por', Auth::id())
             ->get();
 
         return view('painel.avaliacao.avaliacoes-editor', compact('avaliacoes'));
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show($id)
     {
         $artigo = Artigo::with('autor')->findOrFail($id);
         return view('painel.avaliacao.show', compact('artigo'));
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function AvaliacaoRevisor($id)
     {
         $artigo = Artigo::with('autor')->findOrFail($id);
-        $avaliacao = Avaliacao::where('artigo_id', $id)->first();
-        return view('painel.avaliacao.avaliacao_revisor', compact('artigo', 'avaliacao'));
+        $avaliacao = Avaliacao::current()->where('artigo_id', $id)->first();
+
+        $convite = $artigo->revisores()
+            ->wherePivot('revisor_id', Auth::id())
+            ->first();
+
+        return view('painel.avaliacao.avaliacao_revisor', compact('artigo', 'avaliacao', 'convite'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function AvaliacaoEdit(Request $request, $id)
+    public function AvaliacaoEdit(AvaliacaoEditRequest $request, $id)
     {
-        $request->validate([
-            'artigo_revisado' => 'nullable|file|mimes:pdf,doc,docx|max:5000', // até 5MB
-            'edicao_id' => 'required|exists:edicoes,id',
-            'introducao' => 'nullable|string',
-            'artigo_id' => 'required|exists:artigos,id',
-        ]);
-
         try {
-
-            // Buscar e atualizar artigo
             $artigo = Artigo::findOrFail($request->artigo_id);
-            $artigo->edicao_id = $request->edicao_id;
+            $artigo->edicao_id  = $request->edicao_id;
             $artigo->introducao = $request->introducao;
-            $artigo->status = 'editado';
+            $artigo->status     = 'editado';
 
-            // Se houver upload de arquivo, salva e atualiza no artigo
             if ($request->hasFile('artigo_revisado')) {
-                $file = $request->file('artigo_revisado');
-                $path = $file->store('artigos_revisados', 'public'); // salva em storage/app/public/artigos_revisados
-
-                $artigo->artigo_revisado = $path; 
+                $disco = config('submissoes.disco');
+                if ($artigo->artigo_revisado) {
+                    Storage::disk($disco)->delete($artigo->artigo_revisado);
+                }
+                $artigo->artigo_revisado = $request->file('artigo_revisado')
+                    ->store(config('submissoes.pastas.revisado'), $disco);
             }
 
             $artigo->save();
 
-            return redirect()->back()->with('success', 'Edição concluidas com sucesso!');
+            return redirect()->back()->with('success', 'Edição concluída com sucesso!');
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return redirect()->back()->with('error', 'Edição não encontrada.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Ocorreu um erro ao tentar atualizar os dados da artigo.');
+            return redirect()->back()->with('error', 'Ocorreu um erro ao tentar atualizar os dados do artigo.');
         }
     }
 
-    /**
-     * AvaliacaoEditor.
-     */
-    public function AvaliacaoEditor($id){
+    public function AvaliacaoEditor($id)
+    {
         $artigo = Artigo::with('avaliacoes')->findOrFail($id);
         $edicoes = Edicao::all();
         return view('painel.avaliacao.avaliacao_editor', compact('artigo', 'edicoes'));
     }
 
-    /**
-     * AvaliacaoEditorChefe.
-     */
     public function AvaliacaoEditorChefe($id)
     {
         $artigo = Artigo::with('avaliacoes')->findOrFail($id);
         return view('painel.avaliacao.avaliacao_edtor_chefe', compact('artigo'));
     }
 
+    /**
+     * Decisão final do editor: Aceito ou Rejeitado.
+     * Notifica o autor em ambos os casos.
+     */
     public function finalizar(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:Aceito,revisão,rejeitado',
+            'status'         => ['required', 'in:Aceito,Rejeitado'],
+            'parecer_editor' => ['nullable', 'string', 'max:5000'],
         ]);
 
-        try {
-            // Atualiza o artigo
-            $artigo = Artigo::findOrFail($id);
+        $artigo = Artigo::with('coautores')->findOrFail($id);
+        $this->authorize('finalizar', $artigo);
 
-            $artigo->data_publicacao = now()->format('y-m-d');
-            $artigo->status = $request->status;
-            $artigo->save();
-            return redirect()->back()->with('success', 'Avaliação finalizada com sucesso!');
+        $artigo->status         = $request->status;
+        $artigo->parecer_editor = $request->parecer_editor;
+        $artigo->save();
 
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-            return redirect()->back()->with('error', 'Ocorreu um erro.');
+        $mailable = $request->status === 'Aceito'
+            ? new ArtigoAprovadoMail($artigo)
+            : new ArtigoRejeitadoMail($artigo);
+
+        $emails = collect();
+        if ($artigo->autor) {
+            $emails->push($artigo->autor->email);
         }
+        $emails = $emails
+            ->merge($artigo->coautores->pluck('email'))
+            ->filter()->unique()->values();
+
+        foreach ($emails as $email) {
+            Mail::to($email)->queue($mailable);
+        }
+
+        return redirect()->back()->with('success', 'Decisão registada. Autor e coautores notificados.');
     }
 
-     /**
-     * Artigos_em_Avaliacao
-     */
-    public function Artigos_em_Avaliacao(){
-        $avaliacao = Avaliacao::with('artigo')->where('veredito_revisor', 'revisão')->get();
+    public function Artigos_em_Avaliacao()
+    {
+        $avaliacao = Avaliacao::with('artigo')
+            ->current()
+            ->where('veredito_revisor', 'revisão')
+            ->get();
         return view('painel.avaliacao.artigos_avaliacao', compact('avaliacao'));
     }
 
-    /**
-     * Controller Avaliação Revisor Externo 
-     */
-    public function AvaliacaoRevisorExterno($id){
+    public function AvaliacaoRevisorExterno($id)
+    {
         $artigo = Artigo::with('autor')->findOrFail($id);
-        $avaliacao = Avaliacao::where('artigo_id', $id)->first();
-        $avaliacaoRevisorExterno = AvaliacaoRevisorExterno::where('artigo_id', $id)->first();
-
-        dd($avaliacaoRevisorExterno);
+        $avaliacao = Avaliacao::current()->where('artigo_id', $id)->first();
+        $avaliacaoRevisorExterno = AvaliacaoRevisorExterno::current()->where('artigo_id', $id)->first();
 
         return view('painel.avaliacao.avaliacao_revisorexterno', compact('artigo', 'avaliacao', 'avaliacaoRevisorExterno'));
     }
 
-    public function FinalizarAvaliacaoRevisorExterno(Request $request, $id)
+    public function FinalizarAvaliacaoRevisorExterno(StoreAvaliacaoExternaRequest $request, $id)
     {
-        $request->validate([
-            'artigo_id'              => 'required|exists:artigos,id',
-            'revisor_externo_id'             => 'required|exists:users,id',
-            'comentario'            => 'nullable|string|max:2000',
-            'criterio_originalidade' => 'required|integer|min:1|max:5',
-            'criterio_relevancia'    => 'required|integer|min:1|max:5',
-            'criterio_clareza'       => 'required|integer|min:1|max:5',
-            'data_avaliacao'         => 'required|date',
-            'nota_final' =>  'required|integer|max:15',
-        ]);
+        $dados = $request->validated();
 
-        try{
+        $soma = $dados['criterio_originalidade']
+              + $dados['criterio_relevancia']
+              + $dados['criterio_clareza'];
 
-            $avaliacao = AvaliacaoRevisorExterno::create([
-                'artigo_id' => $request->artigo_id,
-                'revisor_externo_id' => $request->revisor_externo_id,
-                'comentario' => $request->comentario,
-                'criterio_originalidade' => $request->criterio_originalidade,
-                'criterio_relevancia' => $request->criterio_relevancia,
-                'criterio_clareza' => $request->criterio_clareza,
-                'data_avaliacao' => $request->data_avaliacao,
-                'nota_final' => $request->nota_final,
-            ]);
+        $dados['nota_final'] = $soma;
 
-            return redirect()->back()->with('success', 'Avaliação finalizada com sucesso!');
+        try {
+            AvaliacaoRevisorExterno::create($dados);
+            return redirect()->back()->with('success', 'Avaliação externa registada.');
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return redirect()->back()->with('error', 'Ocorreu um erro.');
         }
     }
 
-    // CONTROLLER DADOS DA AVALIACAO DO REVISOR EXTERNO
-    public function AvaliacaoRevisorEx(Request $request, $id){
-        $avaliacao_revisor = AvaliacaoRevisorExterno::where('artigo_id', $id)->first();
+    public function AvaliacaoRevisorEx(Request $request, $id)
+    {
+        $avaliacao_revisor = AvaliacaoRevisorExterno::current()->where('artigo_id', $id)->first();
         return view('painel.avaliacao.show_avaliacao_ext', compact('avaliacao_revisor'));
     }
-
 }

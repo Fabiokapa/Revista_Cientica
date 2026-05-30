@@ -94,39 +94,13 @@
 
   <script>
     $(document).ready(function () {
-        $('#tabelaArtigos').DataTable({
-            responsive: true,
-            language: {
-                url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json'
-            }
-        });
-        
-        $('#tabelaAutores').DataTable({
-            responsive: true,
-            language: {
-                url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json'
-            }
-        });
-
-        $('#tabelaUsuario').DataTable({
-            responsive: true,
-            language: {
-                url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json'
-            }
-        });
-
-        $('#tabelaRevisor').DataTable({
-            responsive: true,
-            language: {
-                url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json'
-            }
-        });
-
-        $('#tabelaEdicoes').DataTable({
-            responsive: true,
-            language: {
-                url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json'
-            }
+        $('table.js-datatable').each(function () {
+            $(this).DataTable({
+                responsive: true,
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json'
+                }
+            });
         });
     });
 </script>
@@ -202,17 +176,6 @@
                     });
                 }
             });
-        });
-    });
-</script>
-
-<script>
-    $(document).ready(function () {
-        $('#meus_artigos').DataTable({
-            responsive: true,
-            language: {
-                url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json'
-            }
         });
     });
 </script>

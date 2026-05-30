@@ -57,9 +57,6 @@
                                     </div>
                                 </div>
 
-                                {{-- HIDDEN CAMPOS --}} 
-                                <input type="hidden" name="revisor_id" value="{{ $artigo->revisor_id}}"> 
-                        
                                 {{-- COLUNA DADOS DO ARTIGO --}}
                                 <div class="col-md-6">
                                     {{-- DADOS DO ARTIGO --}}
@@ -109,9 +106,18 @@
                                         </div>
 
                                         <div class="mb-3">
-                                            <label for="coautores" class="form-label">Coautores</label>
-                                            <textarea class="form-control" id="coautores" name="coautores" rows="2">{{ old('coautores', $artigo->coautores) }}</textarea>
-                                            @error('coautores') <span class="text-danger">{{$message}}</span> @enderror
+                                            <p class="text-muted small mb-1">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                Os coautores associados a este artigo não são alterados durante a resubmissão.
+                                                Para os modificar, contacte a equipa editorial.
+                                            </p>
+                                            @if($artigo->coautores->isNotEmpty())
+                                                <ul class="list-unstyled small">
+                                                    @foreach($artigo->coautores as $coautor)
+                                                        <li>{{ $coautor->ordem }}. {{ $coautor->nome }} &lt;{{ $coautor->email }}&gt;</li>
+                                                    @endforeach
+                                                </ul>
+                                            @endif
                                         </div>
                                     </div>
 
