@@ -3,6 +3,7 @@
 
     <!-- Sidebar -->
     @include('components.sidebar')
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
     <!-- Main Content -->
     <div class="main-content">
@@ -10,48 +11,36 @@
         <!-- Topbar -->
         @include('components.topbar_app')
 
-        <br>
-
-        <!-- Alertas -->
-        @include('components.alert')
-
         <!-- Content Area -->
         <main class="content-area">
+            @include('components.alert')
             <div class="container">
-                 <!-- Page Header -->
-                <div>
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h2 class="page-title">Edição editor</h2>
-                            <p class="page-subtitle">Edite os artigos da revista aqui...</p>
-                        </div>
-                        <div>
-                            <a href="{{ url()->previous() }}" class="btn text-white" style="background-color:#ffbb70;">
-                                visualizar artigo
-                            </a>
-                            <a href="{{ url()->previous() }}" class="btn text-white" style="background-color:#ffbb70;">
-                                voltar
-                            </a>
-                        </div>
+                <div class="page-header-row">
+                    <div>
+                        <h2 class="page-title">Edição do artigo</h2>
+                        <p class="page-subtitle">Carregue a versão final e atribua à edição</p>
                     </div>
+                    <a href="{{ route('artigos.show', $artigo->id) }}" class="btn-custom">
+                        <i class="bi bi-arrow-left me-1"></i> Voltar ao artigo
+                    </a>
                 </div>
-    
+
                 <div class="row g-4">
                     <!-- Lado esquerdo: dados do artigo -->
                     <div class="col-md-6">
-                        <div class="card p-4 shadow-sm">
-                            <h4 class="mb-3"><i class="fas fa-file-alt me-2"></i>Detalhes do artigo</h4>
-                            <p><strong>Título: </strong>{{$artigo->titulo}}</p>
-                            <p><strong>Autor: </strong>{{$artigo->autor_nome}}</p>
-                            <p><strong>Data de Submissão: </strong> 15-07-2025</p>
-                            <p><strong>Resumo: </strong>{{$artigo->resumo}}</p>
+                        <div class="card p-4 shadow-sm border-0">
+                            <h5 class="mb-3 fw-semibold"><i class="bi bi-file-earmark-text me-2"></i>Detalhes do artigo</h5>
+                            <p><strong>Título: </strong>{{ $artigo->titulo }}</p>
+                            <p><strong>Autor: </strong>{{ $artigo->autor_nome }}</p>
+                            <p><strong>Data de Submissão: </strong>{{ $artigo->data_submissao ? $artigo->data_submissao->format('d/m/Y') : 'N/A' }}</p>
+                            <p class="mb-0"><strong>Resumo: </strong>{{ $artigo->resumo }}</p>
                         </div>
                     </div>
 
                     <!-- Lado direito: formulário de avaliação -->
                     <div class="col-md-6">
-                        <div class="card p-4 shadow-sm">
-                            <h4 class="mb-3"><i class="fas fa-check-circle me-2"></i>Operações</h4>
+                        <div class="card p-4 shadow-sm border-0">
+                            <h5 class="mb-3 fw-semibold"><i class="bi bi-check-circle me-2"></i>Operações</h5>
                             <form action="{{ route('painel.avaliacao.AvaliacaoEdit', $artigo->id ) }}" method="POST" id="formAvaliacao" enctype="multipart/form-data">
                                 @csrf
                                 @method('PUT')

@@ -9,7 +9,6 @@ class Revista extends Model
     protected $table = 'revistas';
     protected $fillable = [
         'nome',
-        'revista_id',
         'issn',
         'area',
         'pais',

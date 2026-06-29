@@ -1,70 +1,53 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <title>Atribuição de Artigo</title>
-</head>
-<body style="margin:0; padding:0; font-family: Arial, sans-serif; background-color:#f5f5f5;">
-    <table width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#f5f5f5">
-        <tr>
-            <td align="center" style="padding: 30px 15px;">
-                <!-- Container -->
-                <table width="600" border="0" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.08);">
-                    
-                    <!-- Cabeçalho -->
-                    <tr>
-                        <td align="center" bgcolor="#011835" style="padding: 20px;">
-                            <h2 style="color:#ffbb70; font-size: 20px; margin:0;">Vanguarda Académica</h2>
-                        </td>
-                    </tr>
+<x-email-layout title="Artigo Atribuído para Edição" accent="#0d6efd">
 
-                    <!-- Conteúdo -->
-                    <tr>
-                        <td style="padding: 30px; color: #333;">
-                            <h2 style="color:#011835; font-size: 20px; margin-bottom: 15px;">
-                                Novo Artigo Atribuído
-                            </h2>
+    <p style="font-size:22px;font-weight:bold;color:#011835;margin:0 0 20px;">
+        Novo artigo atribuído para edição
+    </p>
 
-                            <p style="font-size: 15px; color:#011835; line-height: 1.5;">
-                                Prezado(a) <strong>{{ $editor_nome }}</strong>,
-                            </p>
+    <p>Prezado(a) <strong>{{ $editor_nome }}</strong>,</p>
 
-                            <p style="font-size: 15px; line-height: 1.6; color: #555;">
-                                Você foi designado como <strong>Editor Responsável</strong> para o seguinte artigo submetido:
-                            </p>
+    <p>
+        Foi-lhe atribuído como <strong>Editor(a) Responsável</strong> o seguinte artigo
+        submetido à <strong>Vanguarda Académica</strong>.
+        O artigo foi aprovado na fase de avaliação e aguarda o processo de edição.
+    </p>
 
-                            <p style="font-size: 15px; margin: 8px 0; color:#011835;"><strong>Título:</strong> {{ $titulo }}</p>
-                            <p style="font-size: 15px; margin: 8px 0; color:#011835;"><strong>Autor:</strong> {{ $autor->nome }}</p>
-                            
-                            <p style="font-size: 15px; margin: 8px 0; color:#011835;"><strong>Resumo:</strong></p>
-                            <p style="font-size: 14px; line-height: 1.6; color: #555; margin: 5px 0;">
-                                {{ $resumo }}
-                            </p>
+    <div style="background:#f8f9fa;border:1px solid #dee2e6;border-radius:6px;padding:18px 22px;margin:24px 0;">
+        <p style="margin:0 0 10px;font-size:13px;color:#6c757d;text-transform:uppercase;letter-spacing:.8px;">Detalhes do artigo</p>
+        <table cellpadding="0" cellspacing="0" border="0" width="100%">
+            <tr>
+                <td style="padding:4px 0;font-size:14px;color:#6c757d;width:120px;vertical-align:top;">Título</td>
+                <td style="padding:4px 0;font-size:14px;color:#011835;font-weight:bold;">{{ $titulo }}</td>
+            </tr>
+            <tr>
+                <td style="padding:4px 0;font-size:14px;color:#6c757d;">Autor</td>
+                <td style="padding:4px 0;font-size:14px;color:#333;">{{ $autor->nome ?? $autor }}</td>
+            </tr>
+        </table>
 
-                            <div style="text-align: center; margin: 30px 0;">
-                                <a href="{{ $link }}" 
-                                   style="display:inline-block; padding: 12px 20px; background:#011835; color:#ffffff; text-decoration:none; border-radius:6px; font-weight:bold; font-size:14px;">
-                                    Acessar Artigo
-                                </a>
-                            </div>
+        @if($resumo)
+            <div style="margin-top:14px;padding-top:14px;border-top:1px solid #dee2e6;">
+                <p style="margin:0 0 6px;font-size:13px;color:#6c757d;text-transform:uppercase;letter-spacing:.8px;">Resumo</p>
+                <p style="margin:0;font-size:14px;color:#555;line-height:1.6;">
+                    {{ \Illuminate\Support\Str::limit($resumo, 300) }}
+                </p>
+            </div>
+        @endif
+    </div>
 
-                            <p style="font-size: 13px; line-height: 1.6; color: #777;">
-                                Solicitamos que analise o artigo e inicie o processo editorial conforme os padrões da revista.
-                            </p>
-                        </td>
-                    </tr>
+    <p style="font-size:14px;color:#555;">
+        Solicitamos que analise o artigo e inicie o processo editorial conforme
+        os padrões e critérios da revista.
+    </p>
 
-                    <!-- Rodapé -->
-                    <tr>
-                        <td bgcolor="#f0f0f0" style="padding: 20px; text-align:center; font-size: 12px; color:#777;">
-                            Atenciosamente,<br> {{ config('app.name') }}<br>
-                            <span style="font-size:11px;">Este é um e-mail automático, por favor não responda.</span>
-                        </td>
-                    </tr>
-                </table>
-                <!-- Fim Container -->
-            </td>
-        </tr>
-    </table>
-</body>
-</html>
+    <div style="text-align:center;margin:32px 0;">
+        <a href="{{ $link }}"
+           style="display:inline-block;padding:14px 32px;background-color:#011835;color:#ffbb70;text-decoration:none;border-radius:6px;font-weight:bold;font-size:15px;letter-spacing:0.3px;">
+            Aceder ao artigo
+        </a>
+    </div>
+
+    <p>Atenciosamente,<br>
+    <strong>Equipa Editorial — Vanguarda Académica</strong></p>
+
+</x-email-layout>

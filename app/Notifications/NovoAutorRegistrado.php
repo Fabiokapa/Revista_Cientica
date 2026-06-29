@@ -27,10 +27,9 @@ class NovoAutorRegistrado extends Notification
     public function toDatabase($notifiable)
     {
         return [
-            'titulo' => 'Novo autor registrado',
-            'mensagem' => "O autor {$this->autor->nome} acabou de se registrar.",
-            'autor_id' => $this->autor->id,
-            'email' => $this->autor->email,
+            'titulo'   => 'Novo autor registado',
+            'mensagem' => "O autor {$this->autor->nome} ({$this->autor->email}) registou-se e aguarda activação.",
+            'link'     => route('painel.autor.index'),
         ];
     }
 

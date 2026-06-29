@@ -36,8 +36,8 @@
 
                         <div class="collapse nav-collapse {{ request()->routeIs('painel.revista.*') ? 'show' : '' }}"
                             id="revistaMenu" data-bs-parent=".sidebar-nav">
-                            <a class="nav-link {{ request()->routeIs('painel.revista.form') ? 'active' : '' }}"
-                            href="{{ route('painel.revista.form') }}">
+                            <a class="nav-link {{ request()->routeIs('painel.revista.index') ? 'active' : '' }}"
+                            href="{{ route('painel.revista.index') }}">
                                 <i class="bi bi-gear"></i>
                                 Configuração
                             </a>
@@ -215,29 +215,24 @@
 
     <!-- Sidebar Footer -->
     <div class="sidebar-footer">
-        <div class="dropdown">
-            <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
-               data-bs-toggle="dropdown">
-                <div class="user-avatar">
-                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+        <div class="d-flex align-items-center gap-2">
+            <div class="sidebar-user-avatar">
+                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+            </div>
+            <div class="flex-grow-1 overflow-hidden">
+                <div class="text-white fw-semibold text-truncate" style="font-size:.875rem;">
+                    {{ Auth::user()->name }}
                 </div>
-                <div class="d-flex flex-column">
-                    <strong>{{ Auth::user()->name }}</strong>
-                    <small class="text-white">{{ Auth::user()->tipo }}</small>
+                <div style="font-size:.75rem;color:rgba(255,255,255,.5);">
+                    {{ ucfirst(str_replace('_', ' ', Auth::user()->tipo)) }}
                 </div>
-            </a>
-
-            <ul class="dropdown-menu dropdown-menu-dark text-small shadow" style="background-color: #ffbb70;">
-                <li>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="dropdown-item text-white">
-                            <i class="bi bi-box-arrow-right me-2"></i>
-                            Terminar sessão
-                        </button>
-                    </form>
-                </li>
-            </ul>
+            </div>
+            <form method="POST" action="{{ route('logout') }}" class="ms-auto flex-shrink-0">
+                @csrf
+                <button type="submit" class="sidebar-logout-btn" title="Terminar sessão">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+            </form>
         </div>
     </div>
 

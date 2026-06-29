@@ -27,13 +27,13 @@ class InicialController extends Controller
         // Edição atual baseada no maior volume e maior número
         $edicaoAtual = Edicao::orderByDesc('volume_numero')->orderByDesc('numero')->first();
 
-        // Buscar os artigos da edição atual com status aprovado
+        // Buscar os artigos da edição atual (aceites ou publicados)
         $artigos = [];
         if ($edicaoAtual) {
             $artigos = Artigo::where('edicao_id', $edicaoAtual->id)
-            ->where('status', 'Aceito')
-            ->with('Autor')
-            ->get();
+                ->whereIn('status', ['Aceito', 'Publicado'])
+                ->with('autor')
+                ->get();
         }
 
         // Artigos publicados/aceitos disponíveis no site (base para destaques)
@@ -129,11 +129,12 @@ class InicialController extends Controller
 
     public function downloadArtigo($id): BinaryFileResponse|\Illuminate\Http\RedirectResponse
     {
-        $artigo = Artigo::findOrFail($id);
+        $artigo = Artigo::whereIn('status', ['Aceito', 'Publicado'])->findOrFail($id);
 
         $caminho = $artigo->artigo_revisado ?: $artigo->manuscrito;
+
         if (! $caminho || ! Storage::disk('public')->exists($caminho)) {
-            abort(404, 'Ficheiro não disponível.');
+            return redirect()->back()->with('error', 'O ficheiro deste artigo não está disponível para download.');
         }
 
         $artigo->increment('downloads');
@@ -152,8 +153,8 @@ class InicialController extends Controller
 
     public function editorial($id)
     {
-        // Buscar a edição 
-        $edicao = Edicao::all()->findOrFail($id);
+        // Buscar a edição
+        $edicao = Edicao::findOrFail($id);
 
         // Busca o editor_chefe
         $editor_chefe = User::where('tipo', 'editor_chefe')->first();
@@ -162,25 +163,26 @@ class InicialController extends Controller
 
     public function equipa_editoral()
     {
-        //Busca os usuarios
-        $usuarios = User::whereNotIn('tipo', ['equipa_tecnica', 'editor_chefe'])->get();
-
-        //Busca o editor chefe
         $editor_chefe = User::where('tipo', 'editor_chefe')->get();
 
-        //Busca os da equipa tecnica
+        // Comissão Científica Nacional — exclui editor_chefe, equipa_tecnica e membros da comissão internacional
+        $usuarios = User::whereNotIn('tipo', ['equipa_tecnica', 'editor_chefe'])
+            ->where('comissao_internacional', false)
+            ->get();
+
         $tecnica = User::where('tipo', 'equipa_tecnica')->get();
 
-        //Busca todos os editores
         $editores = User::where('tipo', 'editor')->get();
 
-        // Busca todos os revisores
-        $revisor = User::where('tipo', 'revisor')->get();
+        $comissao_internacional = User::where('comissao_internacional', true)->get();
 
-        // Busca todos os revisores ad hoc
-        //$revisores_ad_hoc = User::where('convidado', '1')->get();
-
-        return view('site.sobre_equipa_editoral', compact('editor_chefe', 'editores', 'usuarios', 'tecnica'));
+        return view('site.sobre_equipa_editoral', compact(
+            'editor_chefe',
+            'editores',
+            'usuarios',
+            'tecnica',
+            'comissao_internacional',
+        ));
     }
 
     public function sobre()
@@ -212,9 +214,10 @@ class InicialController extends Controller
     // Buscar o artigo especifico
     public function artigo($id)
     {
-        $artigo = Artigo::with('edicao')->findOrFail($id);
+        $artigo = Artigo::with('edicao', 'autor')->findOrFail($id);
+        $coautores = $artigo->coautores()->get();
         $artigo->increment('acessos');
-        return view('site.artigo', compact('artigo'));
+        return view('site.artigo', compact('artigo', 'coautores'));
     }
 
     // 
@@ -225,7 +228,7 @@ class InicialController extends Controller
 
     public function buscar_artigo(Request $request)
     {
-        $query = Artigo::with('edicao')->where('status', 'aceito');
+        $query = Artigo::with('edicao')->whereIn('status', ['Aceito', 'Publicado']);
 
         if ($request->filled('titulo')) {
             $query->where('titulo', 'like', '%' . $request->titulo . '%');

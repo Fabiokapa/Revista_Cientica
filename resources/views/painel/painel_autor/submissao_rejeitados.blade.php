@@ -1,24 +1,17 @@
 @extends('layouts.app_admin')
 @section('submissao_rejeitadas')
 
-   <!-- Sidebar -->
-   @include('components.sidebar_app')
+    @include('components.sidebar_app')
 
-
-     <!-- Main Content -->
-     <div class="main-content">
-        
-        <!-- Topbar -->
+    <div class="main-content">
         @include('components.topbar')
 
         <main class="content-area">
-
-            <!-- Alertas -->
             @include('components.alert')
 
             <section class="section">
                 <div class="container painel-container">
-                    <h3 class="mb-3" style="color: #011835">Todas as submissões rejeitados</h3>
+                    <h3 class="mb-3" style="color: #011835">Todas as submissões rejeitadas</h3>
 
                     <table class="js-datatable table align-middle table-striped table-hover w-100">
                         <thead class="table-light">
@@ -30,49 +23,23 @@
                                 <th data-priority="1">Acções</th>
                             </tr>
                         </thead>
-                            <tbody>
-                                @foreach ($artigos_rejeitados as $key => $value)
-                                    <tr>
-                                        <td><strong>{{ $value->artigo->titulo }}</strong></td>
-                                        <td>{{ $value->status }}</td>
-                                        <td>{{ $value->revisor->name ?? 'Não atribuído' }}</td>
-                                        <td>{{\carbon\Carbon::parse($value->created_at)->format('d-m-Y') ?? 'N/A'}}</td>
-                                        
-                                        <!-- Botões -->
-                                        <td>
-                                            <a href="{{ route('painel.painel_autor.detalhes_artigo', $value->id) }}" class="btn btn-sm btn-outline-secondary">
-                                                Reevindicar
-                                            </a>
-                                        </td>
-                                    </tr>
-
-                                    <!-- Modal Deletar -->
-                                    <div class="modal fade" id="modalDeletar{{ $value->id }}" tabindex="-1" aria-labelledby="deletarLabel{{ $value->id }}" aria-hidden="true">
-                                        <div class="modal-dialog">
-                                            <div class="modal-content text-white">
-                                                <div class="modal-header bg-danger">
-                                                    <h5 class="modal-title" id="deletarLabel{{ $value->id }}">Confirmar Exclusão</h5>
-                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <p>Tem certeza que deseja excluir o artigo <strong>{{ $value->titulo }}?</p>
-                                                </div>
-                                                <form action="{{ route('deletar_artigo.destroy', $value->id) }}" method="POST">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <div class="modal-footer">
-                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                                        <button type="submit" class="btn btn-danger">Excluir</button>
-                                                    </div>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </tbody>
+                        <tbody>
+                            @foreach ($artigos_rejeitados as $value)
+                                <tr>
+                                    <td><strong>{{ $value->titulo }}</strong></td>
+                                    <td>{{ $value->status }}</td>
+                                    <td>{{ $value->revisor->name ?? 'Não atribuído' }}</td>
+                                    <td>{{ \Carbon\Carbon::parse($value->created_at)->format('d-m-Y') }}</td>
+                                    <td>
+                                        <a href="{{ route('painel.painel_autor.detalhes_submissao', $value->id) }}"
+                                           class="btn btn-sm btn-outline-secondary">Ver detalhes</a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
                     </table>
                 </div>
             </section>
-    </main>
-</div>
+        </main>
+    </div>
 @endsection

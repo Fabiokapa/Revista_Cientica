@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Mail\NovoUsuarioMail;
 use App\Models\Edicao;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rules;
 
@@ -51,18 +53,25 @@ class UsuarioController extends Controller
             $user->ativo = $validated['ativo'];
             $user->especialidade = $validated['especialidade'];
             $user->universidade = $validated['universidade'];
+            $user->comissao_internacional = $request->boolean('comissao_internacional');
 
             // Upload da imagem
             if ($request->hasFile('foto')) {
                 $path = $request->file('foto')->store('foto_perfil', 'public');
-                $user->foto = $path; 
+                $user->foto = $path;
             }
 
             $user->save();
 
-            return redirect()->route('painel.usuario.index')->with('success', 'Usuário criado com sucesso!');
+            try {
+                Mail::to($user->email)->queue(new NovoUsuarioMail($user, $validated['password']));
+            } catch (\Exception $e) {
+                Log::error('Erro ao enviar email de boas-vindas ao utilizador: ' . $e->getMessage());
+            }
+
+            return redirect()->route('painel.usuario.index')->with('success', 'Utilizador criado com sucesso!');
         } catch (\Exception $e) {
-            return back()->withInput()->with('error', 'Erro ao criar usuário: ' . $e->getMessage());
+            return back()->withInput()->with('error', 'Erro ao criar utilizador: ' . $e->getMessage());
         }
     }
 
@@ -86,18 +95,47 @@ class UsuarioController extends Controller
         try {
             $usuario = User::findOrFail($id);
 
-            $usuario->update([
-                'name' => $request->name,
-                'email' => $request->email,
-                'tipo' => $request->tipo,
-                'convidado' => $request->convidado,
-                'ativo' => $request->ativo,
-                'password' => $request->filled('password') ? Hash::make($request->password) : $usuario->password,
-            ]);
+            $rules = [
+                'name'          => ['required', 'string', 'max:255'],
+                'email'         => ['required', 'email', 'max:255', "unique:users,email,{$id}"],
+                'tipo'          => ['required', 'string', 'max:255'],
+                'ativo'         => ['required', 'in:0,1'],
+                'especialidade' => ['nullable', 'string', 'max:255'],
+                'universidade'  => ['nullable', 'string', 'max:255'],
+                'foto'          => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            ];
 
-            return redirect()->route('painel.usuario.index')->with('success', 'Usuário atualizado!');
+            if ($request->filled('password')) {
+                $rules['password'] = ['required', 'confirmed', Rules\Password::defaults()];
+            }
+
+            $validated = $request->validate($rules);
+
+            $dados = [
+                'name'                   => $validated['name'],
+                'email'                  => $validated['email'],
+                'tipo'                   => $validated['tipo'],
+                'ativo'                  => $validated['ativo'],
+                'especialidade'          => $validated['especialidade'] ?? $usuario->especialidade,
+                'universidade'           => $validated['universidade'] ?? $usuario->universidade,
+                'comissao_internacional' => $request->boolean('comissao_internacional'),
+            ];
+
+            if ($request->filled('password')) {
+                $dados['password'] = Hash::make($validated['password']);
+            }
+
+            if ($request->hasFile('foto')) {
+                $dados['foto'] = $request->file('foto')->store('foto_perfil', 'public');
+            }
+
+            $usuario->update($dados);
+
+            return redirect()->route('painel.usuario.index')->with('success', 'Utilizador atualizado com sucesso!');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return back()->withErrors($e->validator)->withInput()->with('open_modal_id', $id);
         } catch (\Exception $e) {
-            return back()->with('erro', 'Erro ao atualizar: ' . $e->getMessage());
+            return back()->with('error', 'Erro ao atualizar: ' . $e->getMessage());
         }
     }
 
@@ -109,7 +147,7 @@ class UsuarioController extends Controller
             $usuario->delete();
             return redirect()->route('painel.usuario.index')->with('success', 'Usuário excluir com sucesso.');
         } catch (\Exception $e) {
-            return back()->with('erro', 'Erro ao excluir: ' . $e->getMessage());
+            return back()->with('error', 'Erro ao eliminar: ' . $e->getMessage());
         }
     }
 }

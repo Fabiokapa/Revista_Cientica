@@ -3,6 +3,7 @@
 
     <!-- Sidebar -->
 @include('components.sidebar')
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
     <!-- Main Content -->
     <div class="main-content">
@@ -133,12 +134,16 @@
                                         <button class="btn btn-outline-secondary w-100" data-bs-toggle="offcanvas" data-bs-target="#verManuscrito">
                                             Ver manuscrito
                                         </button>
+                                        @if($artigo->carta)
                                         <button class="btn btn-outline-secondary w-100" data-bs-toggle="offcanvas" data-bs-target="#verCarta">
                                             Ver Carta
                                         </button>
+                                        @endif
+                                        @if(is_array($artigo->outros) && count($artigo->outros) > 0)
                                         <button class="btn btn-outline-secondary w-100" data-bs-toggle="offcanvas" data-bs-target="#verOutros">
                                             Ver outros documentos
                                         </button>
+                                        @endif
                                     </div>
         
                                     <!-- Coluna Direita: Formulário de Atualização -->
@@ -180,34 +185,70 @@
             <div class="offcanvas offcanvas-end w-75" tabindex="-1" id="verManuscrito">
                 <div class="offcanvas-header">
                     <h5 class="offcanvas-title">Manuscrito</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+                    <div class="d-flex align-items-center gap-2 ms-auto">
+                        <a href="{{ route('artigos.pdf', [$artigo->id, 'manuscrito']) }}" target="_blank"
+                           class="btn btn-sm btn-outline-secondary" title="Abrir em nova aba">
+                            <i class="bi bi-box-arrow-up-right"></i>
+                        </a>
+                        <a href="{{ route('artigos.pdf', [$artigo->id, 'manuscrito']) }}" download
+                           class="btn btn-sm btn-outline-secondary" title="Descarregar">
+                            <i class="bi bi-download"></i>
+                        </a>
+                        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+                    </div>
                 </div>
-                <div class="offcanvas-body">
-                    <iframe src="{{ asset('storage/' . $artigo->manuscrito) }}" width="100%" height="600px"></iframe>
+                <div class="offcanvas-body p-0" style="height:calc(100% - 56px);">
+                    <iframe src="{{ route('artigos.pdf', [$artigo->id, 'manuscrito']) }}"
+                            width="100%"
+                            style="height:100%;min-height:600px;border:0;"
+                            allowfullscreen>
+                    </iframe>
                 </div>
             </div>
         
             <!-- Offcanvas Carta -->
+            @if($artigo->carta)
             <div class="offcanvas offcanvas-end w-75" tabindex="-1" id="verCarta">
                 <div class="offcanvas-header">
                     <h5 class="offcanvas-title">Carta</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+                    <div class="d-flex align-items-center gap-2 ms-auto">
+                        <a href="{{ route('artigos.pdf', [$artigo->id, 'carta']) }}" target="_blank"
+                           class="btn btn-sm btn-outline-secondary" title="Abrir em nova aba">
+                            <i class="bi bi-box-arrow-up-right"></i>
+                        </a>
+                        <a href="{{ route('artigos.pdf', [$artigo->id, 'carta']) }}" download
+                           class="btn btn-sm btn-outline-secondary" title="Descarregar">
+                            <i class="bi bi-download"></i>
+                        </a>
+                        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+                    </div>
                 </div>
-                <div class="offcanvas-body">
-                    <iframe src="{{ asset('storage/' . $artigo->carta) }}" width="100%" height="600px"></iframe>
+                <div class="offcanvas-body p-0" style="height:calc(100% - 56px);">
+                    <iframe src="{{ route('artigos.pdf', [$artigo->id, 'carta']) }}"
+                            width="100%"
+                            style="height:100%;min-height:600px;border:0;"
+                            allowfullscreen>
+                    </iframe>
                 </div>
             </div>
-        
+            @endif
+
             <!-- Offcanvas Outros -->
+            @php $outrosChefe = is_array($artigo->outros) ? $artigo->outros : []; @endphp
+            @if(count($outrosChefe) > 0)
             <div class="offcanvas offcanvas-end w-75" tabindex="-1" id="verOutros">
                 <div class="offcanvas-header">
                     <h5 class="offcanvas-title">Outros Documentos</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
                 </div>
                 <div class="offcanvas-body">
-                    <iframe src="{{ asset('storage/' . $artigo->outros) }}" width="100%" height="600px"></iframe>
+                    @foreach($outrosChefe as $index => $caminho)
+                        <p class="mb-2 fw-semibold">Documento {{ $index + 1 }}</p>
+                        <iframe src="{{ asset('storage/' . $caminho) }}" width="100%" height="500px" class="mb-3"></iframe>
+                    @endforeach
                 </div>
             </div>
+            @endif
         </main>
     </div>
 @endsection

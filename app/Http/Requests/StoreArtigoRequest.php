@@ -29,6 +29,8 @@ class StoreArtigoRequest extends FormRequest
             'outros'        => ['nullable', 'array', 'max:10'],
             'outros.*'      => ['file', 'mimes:pdf,docx,jpg,jpeg,png', 'max:' . $maxOutros],
             'originalidade' => ['required', 'accepted'],
+            'palavras'      => ['nullable', 'string', 'max:500'],
+            'keywords'      => ['nullable', 'string', 'max:500'],
             'introducao'    => ['nullable', 'string'],
 
             'coautores'                          => ['nullable', 'array', 'max:20'],

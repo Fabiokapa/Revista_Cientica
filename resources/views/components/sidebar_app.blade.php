@@ -75,33 +75,25 @@
 
     <!-- Sidebar Footer -->
     <div class="sidebar-footer p-3">
-        <div class="dropdown">
-            <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle"
-               data-bs-toggle="dropdown">
-                <div class="user-avatar me-2">
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ route('painel.painel_autor.perfil', Auth::guard('autor')->user()->id) }}"
+               class="d-flex align-items-center gap-2 text-decoration-none flex-grow-1 min-w-0">
+                <div class="sidebar-user-avatar flex-shrink-0">
                     {{ strtoupper(substr(Auth::guard('autor')->user()->nome, 0, 1)) }}
                 </div>
-                <small>{{ Auth::guard('autor')->user()->nome }}</small>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="text-white fw-semibold text-truncate" style="font-size:.82rem;">
+                        {{ Auth::guard('autor')->user()->nome }}
+                    </div>
+                    <div class="text-truncate" style="color:rgba(255,255,255,.5);font-size:.74rem;">Autor</div>
+                </div>
             </a>
-
-            <ul class="dropdown-menu dropdown-menu-dark shadow">
-                <li>
-                    <a href="{{ route('painel.painel_autor.perfil', Auth::guard('autor')->user()->id) }}"
-                       class="dropdown-item">
-                        <i class="bi bi-person me-2"></i> Perfil
-                    </a>
-                </li>
-                <li><hr class="dropdown-divider"></li>
-                <li>
-                    <form method="POST" action="{{ route('autor.logout') }}">
-                        @csrf
-                        <button type="submit" class="dropdown-item">
-                            <i class="bi bi-box-arrow-right me-2"></i>
-                            Terminar sessão
-                        </button>
-                    </form>
-                </li>
-            </ul>
+            <form method="POST" action="{{ route('autor.logout') }}" class="d-flex flex-shrink-0">
+                @csrf
+                <button type="submit" class="sidebar-logout-btn" title="Terminar sessão">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+            </form>
         </div>
     </div>
 

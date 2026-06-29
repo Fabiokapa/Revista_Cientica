@@ -31,10 +31,33 @@
 
                             <div class="mb-3">
                                 <label for="resumo" class="form-label">Resumo</label>
-                                <textarea class="form-control" id="resumo" name="resumo" rows="4" required maxlength="2000" value="{{old('resumo')}}"></textarea>
+                                <textarea class="form-control" id="resumo" name="resumo" rows="4" required maxlength="2000">{{ old('resumo') }}</textarea>
                                 @error('resumo')
-                                    <span class="text-danger">{{$message}}</span>
+                                    <span class="text-danger">{{ $message }}</span>
                                 @enderror
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="palavras" class="form-label">Palavras-chave <span class="text-muted fw-normal">(separadas por vírgula)</span></label>
+                                    <input type="text" class="form-control @error('palavras') is-invalid @enderror"
+                                           id="palavras" name="palavras" maxlength="500"
+                                           placeholder="Ex: ensino, pesquisa, inovação"
+                                           value="{{ old('palavras') }}">
+                                    @error('palavras')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="keywords" class="form-label">Keywords <span class="text-muted fw-normal">(comma separated)</span></label>
+                                    <input type="text" class="form-control @error('keywords') is-invalid @enderror"
+                                           id="keywords" name="keywords" maxlength="500"
+                                           placeholder="Ex: education, research, innovation"
+                                           value="{{ old('keywords') }}">
+                                    @error('keywords')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
 
                             <div class="mb-3">

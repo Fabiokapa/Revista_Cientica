@@ -1,207 +1,295 @@
 @extends('layouts.app_admin')
 @section('admin_edicoes')
 
-        <!-- Sidebar -->
-        @include('components.sidebar')
+    @include('components.sidebar')
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
+    <div class="main-content">
+        @include('components.topbar_app')
 
-        <!-- Main Content -->
-        <div class="main-content">
-
-            <!-- Topbar -->
-            @include('components.topbar_app')
-
-            
-            <br>
-            
-
-            <!-- Alertas -->
+        <main class="content-area">
             @include('components.alert')
+            <div class="container">
 
-
-            <!-- Content Area -->
-            <main class="content-area">
-                <div class="container">
-
-                    <!-- Page Header -->
+                <div class="page-header-row">
                     <div>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <h2 class="page-title">Todos os utilizadores</h2>
-                                <p class="page-subtitle">Gerencie os utilizadores da revista aqui...</p>
-                            </div>
-                            @auth
-                                @if (Auth::user()->tipo === 'editor_chefe')
-                                    <a href="{{route('painel.usuario.create')}}" class="btn-custom"><i class="bi bi-plus-circle"></i>Novo usuário</a>
-                                @endif
-                            @endauth
-                        </div>
+                        <h2 class="page-title">Utilizadores</h2>
+                        <p class="page-subtitle">Gerencie os utilizadores da revista</p>
                     </div>
-            
-                    <table id="tabelaUsuario" class="js-datatable table align-middle table-striped table-hover w-100">
-                        <thead class="table-light">
-                            <tr>
-                                <th data-priority="1">Nome</th>
-                                <th data-priority="3">Tipo</th>
-                                <th data-priority="2">Status</th>
-                                <th data-priority="1">Acções</th>
-                            </tr>
-                        </thead>
-                            <tbody>
-                                @foreach ($usuarios as $key => $value)
-                                    <tr>
-                                        <td>{{ $value->name }}</td>
-                                        <td>{{ $value->tipo }}</td>
-                                        <td>
-                                            @if ($value->ativo)
-                                                <span class="badge bg-success status-badge">Activo</span>
-                                            @else
-                                                <span class="badge bg-warning status-badge">Inativo</span>
-                                            @endif
-                                        </td>
-                                        <td>
-                                        @auth
-                                            @if (Auth::user()->tipo === 'editor_chefe')
-                                                    <!-- Botões -->
-                                                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalEditar{{ $value->id }}">
-                                                        <i class="bi bi-pencil "></i>
-                                                    </button>
-    
-                                                    <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalDeletar{{ $value->id }}">
-                                                        <i class="bi bi-trash"></i>
-                                                    </button>
-    
-                                                    <a href="{{ route('painel.usuario.show', $value->id) }}"
-                                                        class="btn btn-sm btn-outline-secondary">
-                                                            <i class="bi bi-eye"></i>
-                                                    </a>
-                                                @endif
-                                            @endauth
-                                        </td>
-                                    </tr>
-    
-                                    <!-- Modal Editar -->
-                                    <div class="modal fade" id="modalEditar{{ $value->id }}" tabindex="-1" aria-labelledby="modalEditarLabel{{ $value->id }}" aria-hidden="true">
-                                        <div class="modal-dialog">
-                                            <form action="{{ route('usuario.update', $value->id) }}" method="POST">
-                                                @csrf
-                                                @method('PUT')
-                                                <div class="modal-content">
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title" id="modalEditarLabel{{ $value->id }}">Editar usuário</h5>
-                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-                                                    </div>
-    
-                                                    <div class="modal-body">
-                                                        <div class="mb-3">
-                                                            <label for="name" class="form-label">Nome</label>
-                                                            <input type="text" class="form-control" id="name" name="name" required value="{{$value->name}}">
-                                                            @error('name')
-                                                                <span class="text-danger">{{$message}}</span>
-                                                            @enderror
-                                                        </div>
-                                
-                                                        <div class="mb-3">
-                                                            <label for="email" class="form-label">Email</label>
-                                                            <input type="text" class="form-control" id="email" name="email" required value="{{$value->email}}">
-                                                            @error('email')
-                                                                <span class="text-danger">{{$message}}</span>
-                                                            @enderror
-                                                        </div>
-                                                    
-                                                        <div class="mb-3">
-                                                            <label for="tipo" class="form-label">Tipo *</label>
-                                                            <select id="tipo" name="tipo" class="form-select" required>
-                                                                <option value="">-- Selecione --</option>
-                                                                <option value="autor" {{ $value->tipo == 'autor' ? 'selected' : '' }}>autor</option>
-                                                                <option value="revisor" {{ $value->tipo == 'revisor' ? 'selected' : '' }}>revisor</option>
-                                                                <option value="editor" {{ $value->tipo == 'editor' ? 'selected' : '' }}>editor</option>
-                                                                <option value="revisor_externo" {{$value->tipo == 'revisor_externo' ? 'selected' : ''}}>Revisor Externo</option>
-                                                                <option value="editor_chefe" {{ $value->tipo == 'editor_chefe' ? 'selected' : '' }}>editor chefe</option>
-                                                                <option value="equipa_tecnica" {{ $value->tipo == 'equipa_tecnica' ? 'selected' : '' }}>equipa tecnica</option>
-                                                                <option value="admin" {{ $value->tipo == 'admin' ? 'selected' : '' }}>admin</option>
-                                                            </select>
-                                                            @error('tipo')
-                                                                <span class="text-danger">{{$message}}</span>
-                                                            @enderror
-                                                        </div>
-    
-                                                        <div class="mb-3">
-                                                            <label for="convidado" class="form-label">Convidado *</label>
-                                                            <select id="convidado" name="convidado" class="form-select" value="{{ old('convidado') }}" required>
-                                                                <option value="">-- Selecione --</option>
-                                                                <option value="1" {{ $value->convidado == 1 ? 'selected' : '' }}>Sim</option>
-                                                                <option value="0" {{ $value->convidado == 0 ? 'selected' : '' }}>Não</option>
-                                                            </select>
-                                                            @error('convidado')
-                                                                <span class="text-danger">{{$message}}</span>
-                                                            @enderror
-                                                        </div>
-                                                    
-                                                        <div class="mb-3">
-                                                            <label for="ativo" class="form-label">Ativo *</label>
-                                                            <select id="ativo" name="ativo" class="form-select" required>
-                                                                <option value="">-- Selecione --</option>
-                                                                <option value="1" {{ $value->ativo == 1 ? 'selected' : '' }}>Ativo</option>
-                                                                <option value="0" {{ $value->ativo == 0 ? 'selected' : '' }}>Inativo</option>
-                                                            </select>
-                                                        </div>
-    
-                                                        <div class="mb-3">
-                                                            <label for="especialidade" class="form-label">Especialidade</label>
-                                                            <input type="text" class="form-control" id="especialidade" name="especialidade" required value="{{$value->especialidade}}">
-                                                            @error('especialidade')
-                                                                <span class="text-danger">{{$message}}</span>
-                                                            @enderror
-                                                        </div>
-    
-                                                        <div class="mb-3">
-                                                            <label for="senha" class="form-label">Nova senha (opcional)</label>
-                                                            <input type="password" name="password" id="senha" class="form-control">
-                                                            @error('password')
-                                                                <span class="text-danger">{{ $message }}</span>
-                                                            @enderror
-                                                            <div class="form-text">Deixe em branco se não quiser alterar a senha.</div>
-                                                        </div>
-    
-                                                    </div>
-    
-                                                    <div class="modal-footer">
-                                                        <button type="submit" class="btn text-white" style="background-color: #011835">Salvar</button>
-                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                                    </div>
-
-                                        </div>                                                </div>
-                                            </form>
-                                    </div>
-    
-                                    <!-- Modal Deletar -->
-                                    <div class="modal fade" id="modalDeletar{{ $value->id }}" tabindex="-1" aria-labelledby="deletarLabel{{ $value->id }}" aria-hidden="true">
-                                        <div class="modal-dialog">
-                                            <div class="modal-content">
-                                                <div class="modal-header bg-danger">
-                                                    <h5 class="modal-title" id="deletarLabel{{ $value->id }}">Confirmar Exclusão</h5>
-                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <p>Tem certeza que deseja excluir o usuario <strong>{{ $value->name }}?</p>
-                                                </div>
-                                                <form action="{{ route('usuario.destroy', $value->id) }}" method="POST">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <div class="modal-footer">
-                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                                        <button type="submit" class="btn btn-danger">Excluir</button>
-                                                    </div>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </tbody>
-                    </table>
-
+                    @auth
+                        @if (Auth::user()->tipo === 'editor_chefe')
+                            <a href="{{ route('painel.usuario.create') }}" class="btn-custom">
+                                <i class="bi bi-plus-circle"></i> Novo utilizador
+                            </a>
+                        @endif
+                    @endauth
                 </div>
-            </main>
-        </div>
+
+                <div class="table-responsive">
+                <table id="tabelaUsuario" class="js-datatable table align-middle table-striped table-hover w-100">
+                    <thead class="table-light">
+                        <tr>
+                            <th data-priority="1">Nome</th>
+                            <th data-priority="3">Tipo</th>
+                            <th data-priority="2">Status</th>
+                            <th data-priority="1">Acções</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($usuarios as $value)
+                            @php $isEditando = session('open_modal_id') == $value->id; @endphp
+                            <tr>
+                                <td>{{ $value->name }}</td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        {{ ucfirst(str_replace('_', ' ', $value->tipo)) }}
+                                    </span>
+                                </td>
+                                <td>
+                                    @if ($value->ativo)
+                                        <span class="badge bg-success status-badge">Activo</span>
+                                    @else
+                                        <span class="badge bg-warning text-dark status-badge">Inactivo</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @auth
+                                        @if (Auth::user()->tipo === 'editor_chefe')
+                                            <div class="d-flex gap-2">
+                                                <button class="btn btn-sm btn-outline-primary"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#modalEditar{{ $value->id }}"
+                                                        title="Editar">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#modalDeletar{{ $value->id }}"
+                                                        title="Eliminar">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                                <a href="{{ route('painel.usuario.show', $value->id) }}"
+                                                   class="btn btn-sm btn-outline-secondary"
+                                                   title="Ver detalhes">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                            </div>
+                                        @endif
+                                    @endauth
+                                </td>
+                            </tr>
+
+                            <!-- Modal Editar -->
+                            <div class="modal fade" id="modalEditar{{ $value->id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-lg modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <div class="modal-header card-header-dark">
+                                            <h5 class="modal-title">
+                                                <i class="bi bi-person-gear me-2"></i>Editar utilizador
+                                            </h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <form action="{{ route('usuario.update', $value->id) }}" method="POST" enctype="multipart/form-data">
+                                            @csrf
+                                            @method('PUT')
+                                            <div class="modal-body row g-3">
+
+                                                @if($isEditando && $errors->any())
+                                                    <div class="col-12">
+                                                        <div class="alert alert-danger py-2 mb-0">
+                                                            <i class="bi bi-exclamation-triangle me-1"></i>
+                                                            Corrija os erros assinalados antes de guardar.
+                                                        </div>
+                                                    </div>
+                                                @endif
+
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-semibold">Nome</label>
+                                                    <input type="text"
+                                                           class="form-control {{ $isEditando && $errors->has('name') ? 'is-invalid' : '' }}"
+                                                           name="name" required
+                                                           value="{{ $isEditando ? old('name', $value->name) : $value->name }}">
+                                                    @if($isEditando && $errors->has('name'))
+                                                        <div class="invalid-feedback">{{ $errors->first('name') }}</div>
+                                                    @endif
+                                                </div>
+
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-semibold">Email</label>
+                                                    <input type="email"
+                                                           class="form-control {{ $isEditando && $errors->has('email') ? 'is-invalid' : '' }}"
+                                                           name="email" required
+                                                           value="{{ $isEditando ? old('email', $value->email) : $value->email }}">
+                                                    @if($isEditando && $errors->has('email'))
+                                                        <div class="invalid-feedback">{{ $errors->first('email') }}</div>
+                                                    @endif
+                                                </div>
+
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-semibold">Tipo</label>
+                                                    <select name="tipo"
+                                                            class="form-select {{ $isEditando && $errors->has('tipo') ? 'is-invalid' : '' }}"
+                                                            required>
+                                                        <option value="">— Selecione —</option>
+                                                        @foreach (['revisor','revisor_externo','editor','editor_chefe','equipa_tecnica','admin'] as $tipo)
+                                                            @php $tipoVal = $isEditando ? old('tipo', $value->tipo) : $value->tipo; @endphp
+                                                            <option value="{{ $tipo }}" {{ $tipoVal == $tipo ? 'selected' : '' }}>
+                                                                {{ ucfirst(str_replace('_', ' ', $tipo)) }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                    @if($isEditando && $errors->has('tipo'))
+                                                        <div class="invalid-feedback">{{ $errors->first('tipo') }}</div>
+                                                    @endif
+                                                </div>
+
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-semibold">Estado</label>
+                                                    <select name="ativo"
+                                                            class="form-select {{ $isEditando && $errors->has('ativo') ? 'is-invalid' : '' }}"
+                                                            required>
+                                                        <option value="">— Selecione —</option>
+                                                        @php $ativoVal = $isEditando ? old('ativo', $value->ativo) : $value->ativo; @endphp
+                                                        <option value="1" {{ $ativoVal == 1 ? 'selected' : '' }}>Activo</option>
+                                                        <option value="0" {{ $ativoVal == 0 && $ativoVal !== '' ? 'selected' : '' }}>Inactivo</option>
+                                                    </select>
+                                                    @if($isEditando && $errors->has('ativo'))
+                                                        <div class="invalid-feedback">{{ $errors->first('ativo') }}</div>
+                                                    @endif
+                                                </div>
+
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-semibold">Especialidade</label>
+                                                    <input type="text"
+                                                           class="form-control {{ $isEditando && $errors->has('especialidade') ? 'is-invalid' : '' }}"
+                                                           name="especialidade"
+                                                           value="{{ $isEditando ? old('especialidade', $value->especialidade) : $value->especialidade }}">
+                                                    @if($isEditando && $errors->has('especialidade'))
+                                                        <div class="invalid-feedback">{{ $errors->first('especialidade') }}</div>
+                                                    @endif
+                                                </div>
+
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-semibold">Universidade</label>
+                                                    <input type="text"
+                                                           class="form-control {{ $isEditando && $errors->has('universidade') ? 'is-invalid' : '' }}"
+                                                           name="universidade"
+                                                           value="{{ $isEditando ? old('universidade', $value->universidade) : $value->universidade }}">
+                                                    @if($isEditando && $errors->has('universidade'))
+                                                        <div class="invalid-feedback">{{ $errors->first('universidade') }}</div>
+                                                    @endif
+                                                </div>
+
+                                                <div class="col-12">
+                                                    <label class="form-label fw-semibold">Foto de perfil</label>
+                                                    <div class="d-flex align-items-center gap-3 mb-2">
+                                                        <img src="{{ $value->foto_url }}"
+                                                             alt="Foto de {{ $value->name }}"
+                                                             class="rounded-circle border"
+                                                             style="width:56px;height:56px;object-fit:cover;">
+                                                        <span class="text-muted small">Foto actual</span>
+                                                    </div>
+                                                    <input type="file"
+                                                           class="form-control {{ $isEditando && $errors->has('foto') ? 'is-invalid' : '' }}"
+                                                           name="foto"
+                                                           accept="image/jpeg,image/png">
+                                                    <div class="form-text">JPG ou PNG, máximo 2 MB. Deixe em branco para não alterar.</div>
+                                                    @if($isEditando && $errors->has('foto'))
+                                                        <div class="invalid-feedback">{{ $errors->first('foto') }}</div>
+                                                    @endif
+                                                </div>
+
+                                                <div class="col-12">
+                                                    <label class="form-label fw-semibold">
+                                                        Nova senha <span class="text-muted fw-normal">(opcional)</span>
+                                                    </label>
+                                                    <input type="password" name="password"
+                                                           class="form-control {{ $isEditando && $errors->has('password') ? 'is-invalid' : '' }}">
+                                                    @if($isEditando && $errors->has('password'))
+                                                        <div class="invalid-feedback">{{ $errors->first('password') }}</div>
+                                                    @endif
+                                                </div>
+
+                                                <div class="col-12">
+                                                    <label class="form-label fw-semibold">Confirmar nova senha</label>
+                                                    <input type="password" name="password_confirmation" class="form-control">
+                                                    <div class="form-text">Deixe em branco para não alterar a senha.</div>
+                                                </div>
+
+                                                <div class="col-12">
+                                                    <div class="form-check form-switch mt-1">
+                                                        @php
+                                                            $ciVal = $isEditando
+                                                                ? old('comissao_internacional', $value->comissao_internacional)
+                                                                : $value->comissao_internacional;
+                                                        @endphp
+                                                        <input class="form-check-input" type="checkbox"
+                                                               id="comissao_internacional_{{ $value->id }}"
+                                                               name="comissao_internacional"
+                                                               value="1"
+                                                               {{ $ciVal ? 'checked' : '' }}>
+                                                        <label class="form-check-label fw-semibold"
+                                                               for="comissao_internacional_{{ $value->id }}">
+                                                            Membro da Comissão Científica Internacional
+                                                        </label>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                <button type="submit" class="btn-custom btn-sm">
+                                                    <i class="bi bi-floppy me-1"></i>Guardar alterações
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Modal Deletar -->
+                            <div class="modal fade" id="modalDeletar{{ $value->id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-danger text-white">
+                                            <h5 class="modal-title">Confirmar Exclusão</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p>Tem a certeza que deseja eliminar o utilizador <strong>{{ $value->name }}</strong>?</p>
+                                            <p class="text-muted small">Esta acção não pode ser desfeita.</p>
+                                        </div>
+                                        <form action="{{ route('usuario.destroy', $value->id) }}" method="POST">
+                                            @csrf
+                                            @method('DELETE')
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                <button type="submit" class="btn btn-danger">
+                                                    <i class="bi bi-trash me-1"></i>Eliminar
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                        @endforeach
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+@if(session('open_modal_id'))
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var modalEl = document.getElementById('modalEditar{{ session('open_modal_id') }}');
+        if (modalEl) {
+            new bootstrap.Modal(modalEl).show();
+        }
+    });
+</script>
+@endif
+
 @endsection

@@ -2,10 +2,9 @@
 
 namespace App\Notifications;
 
+use App\Models\Artigo;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
-use Illuminate\Notifications\Messages\MailMessage;
-use App\Models\Artigo;
 
 class StatusArtigoNotificacao extends Notification
 {

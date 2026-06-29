@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Mail\ArtigoSubmetido;
 use App\Mail\NotificacaoEditorChefeMail;
 use App\Models\Artigo;
 use App\Models\Autor;
@@ -19,7 +20,7 @@ class SubmissaoService
         $cartaPath      = $this->guardarFicheiro($ficheiros['carta'] ?? null, config('submissoes.pastas.carta'));
         $outrosPaths    = $this->guardarOutros($ficheiros['outros'] ?? []);
 
-        return DB::transaction(function () use ($dadosValidados, $autor, $manuscritoPath, $cartaPath, $outrosPaths) {
+        $artigo = DB::transaction(function () use ($dadosValidados, $autor, $manuscritoPath, $cartaPath, $outrosPaths) {
             $artigo = Artigo::create([
                 'titulo'         => $dadosValidados['titulo'],
                 'resumo'         => $dadosValidados['resumo'],
@@ -33,14 +34,21 @@ class SubmissaoService
                 'data_submissao' => now(),
                 'autor_id'       => $autor->id,
                 'status'         => 'submetido',
+                'palavras'       => $dadosValidados['palavras'] ?? null,
+                'keywords'       => $dadosValidados['keywords'] ?? null,
                 'introducao'     => $dadosValidados['introducao'] ?? null,
             ]);
 
             $this->persistirCoautores($artigo, $dadosValidados['coautores'] ?? []);
-            $this->notificarEditoresChefe($artigo);
 
             return $artigo;
         });
+
+        // Notificações fora da transação — falha no envio não deve reverter o artigo
+        $this->notificarEditoresChefe($artigo);
+        $this->notificarAutor($artigo, $autor);
+
+        return $artigo;
     }
 
     protected function persistirCoautores(Artigo $artigo, array $coautores): void
@@ -81,5 +89,10 @@ class SubmissaoService
             Mail::to($editor->email)->queue(new NotificacaoEditorChefeMail($artigo));
             $editor->notify(new NovaSubmissao($artigo));
         }
+    }
+
+    protected function notificarAutor(Artigo $artigo, Autor $autor): void
+    {
+        Mail::to($autor->email)->queue(new ArtigoSubmetido($artigo));
     }
 }

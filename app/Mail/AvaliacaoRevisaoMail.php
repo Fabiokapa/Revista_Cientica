@@ -27,7 +27,7 @@ class AvaliacaoRevisaoMail extends Mailable implements ShouldQueue
     public function content(): Content
     {
         return new Content(
-            markdown: 'emails.avaliacoes.revisao',
+            view: 'emails.avaliacoes.revisao',
             with: [
                 'avaliacao' => $this->avaliacao,
                 'artigo'    => $this->artigo,

@@ -3,65 +3,57 @@
 
     <!-- Sidebar -->
     @include('components.sidebar')
-  
-      <!-- Main Content -->
-      <div class="main-content">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
+    <!-- Main Content -->
+    <div class="main-content">
 
-          <!-- Topbar -->
+        <!-- Topbar -->
         @include('components.topbar_app')
-
-
-        <br>
 
         <!-- Alertas -->
         @include('components.alert')
-  
-          <!-- Content Area -->
-          <main class="content-area">
-             <div class="container">
+
+        <!-- Content Area -->
+        <main class="content-area">
+            <div class="container">
                 <!-- Page Header -->
-                <div>
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h2 class="page-title">Adicionar indexador</h2>
-                            <p class="page-subtitle">Registre os indexadores...</p>
-                        </div>
-                        <a href="{{route('painel.autor.index')}}" class="btn-custom">
-                            <i class="bi bi-eye"></i>
-                            Todos os indexadores
-                        </a>
+                <div class="page-header-row">
+                    <div>
+                        <h2 class="page-title">Novo Indexador</h2>
+                        <p class="page-subtitle">Adicione um novo indexador à revista</p>
                     </div>
+                    <a href="{{ route('painel.indexadores.index') }}" class="btn-custom">
+                        <i class="bi bi-arrow-left"></i> Todos os indexadores
+                    </a>
                 </div>
 
-                <div class="container form-container">
-                    <form action="{{route('indexadores.store')}}" method="post" autocomplete="off" enctype="multipart/form-data">
+                <div class="form-container">
+                    <form action="{{ route('indexadores.store') }}" method="post" autocomplete="off" enctype="multipart/form-data">
                         @csrf
-        
                         <div class="form-section">
-                            <div class="mb-3">
-                                <label for="nome" class="form-label">Nome do indexador *</label>
-                                <input type="text" class="form-control" id="nome" name="nome" required value="{{old('nome')}}">
-                                @error('nome')
-                                    <span class="text-danger">{{$message}}</span>
-                                @enderror
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="nome" class="form-label">Nome do indexador *</label>
+                                    <input type="text" class="form-control" id="nome" name="nome" required value="{{ old('nome') }}">
+                                    @error('nome') <span class="text-danger small">{{ $message }}</span> @enderror
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="logo" class="form-label">Logo do indexador *</label>
+                                    <input type="file" class="form-control" id="logo" name="logo" required>
+                                    @error('logo') <span class="text-danger small">{{ $message }}</span> @enderror
+                                </div>
                             </div>
-                        
-                            <div class="mb-3">
-                                <label for="email" class="form-label">Logo do indexador *</label>
-                                <input type="file" class="form-control" id="logo" name="logo" required value="{{old('logo')}}">
-                                @error('logo')
-                                    <span class="text-danger">{{$message}}</span>
-                                @enderror
-                            </div>  
                         </div>
-                            
+
                         <div class="d-grid">
-                            <button type="submit" class="btn text-white" style="background-color: #011835">Registar</button>
+                            <button type="submit" class="btn-custom justify-content-center">
+                                <i class="bi bi-save"></i> Registar indexador
+                            </button>
                         </div>
                     </form>
                 </div>
-             </div>
-          </main>
-      </div>
+            </div>
+        </main>
+    </div>
 @endsection

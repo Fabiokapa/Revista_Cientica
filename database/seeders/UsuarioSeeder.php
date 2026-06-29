@@ -6,7 +6,7 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Seeder;
-
+    
 class UsuarioSeeder extends Seeder
 {
     /**
@@ -16,7 +16,7 @@ class UsuarioSeeder extends Seeder
     {
         User::create([
             'name' => 'Administrador',
-            'email' => '    ',
+            'email' => 'admin@vanguardaacademica.ao',
             'tipo' => 'editor_chefe', // se existir essa coluna na sua tabela
             'ativo' => true,
             'especialidade' => 'Quimica',

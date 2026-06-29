@@ -6,10 +6,12 @@ use App\Http\Requests\StoreArtigoRequest;
 use App\Http\Requests\UpdateArtigoStatusRequest;
 use App\Mail\ArtigoPublicadoMail;
 use App\Mail\NotificacaoEditorMail;
+use App\Mail\NotificacaoRevisorExternoMail;
 use App\Mail\NotificacaoRevisorMail;
 use App\Models\Artigo;
 use App\Models\User;
 use App\Notifications\EditorAtribuido;
+use App\Notifications\NovaNotificacao;
 use App\Services\SubmissaoService;
 use Exception;
 use Illuminate\Http\Request;
@@ -82,6 +84,7 @@ class ArtigoController extends Controller
 
         return view('painel.artigos.show', [
             'artigo'             => $artigo,
+            'coautores'          => $artigo->coautores()->get(), // evita conflito col. DB vs relação
             'editor_cientifico'  => $artigo->editor,
             'revisores_internos' => $artigo->revisoresInternos,
             'revisores_externos' => $artigo->revisoresExternos,
@@ -96,9 +99,9 @@ class ArtigoController extends Controller
 
             $artigo->update($request->validated());
 
-            return redirect()->route('artigos.index')->with('sucesso', 'Artigo atualizado com sucesso!');
+            return redirect()->route('artigos.index')->with('success', 'Artigo actualizado com sucesso!');
         } catch (\Exception $e) {
-            return back()->with('erro', 'Erro ao atualizar: ' . $e->getMessage());
+            return back()->with('error', 'Erro ao actualizar: ' . $e->getMessage());
         }
     }
 
@@ -109,9 +112,9 @@ class ArtigoController extends Controller
             $this->authorize('delete', $artigo);
 
             $artigo->delete();
-            return redirect()->back()->with('success', 'Artigo excluído.');
+            return redirect()->back()->with('success', 'Artigo eliminado com sucesso.');
         } catch (\Exception $e) {
-            return back()->with('erro', 'Erro ao excluir: ' . $e->getMessage());
+            return back()->with('error', 'Erro ao eliminar: ' . $e->getMessage());
         }
     }
 
@@ -172,17 +175,36 @@ class ArtigoController extends Controller
                 ],
             ]);
 
+            // Mantém as colunas directas em sincronismo com o pivot
+            $coluna = $tipo === 'interno' ? 'revisor_id' : 'revisor_externo_id';
+            $artigo->update([$coluna => $revisorId]);
+
             $revisor = User::find($revisorId);
             if ($revisor) {
-                Mail::to($revisor->email)->queue(new NotificacaoRevisorMail($artigo));
-                $revisor->notify(new \App\Notifications\RevisorAtribuido($artigo));
+                $mailable = $tipo === 'externo'
+                    ? new NotificacaoRevisorExternoMail($artigo, $revisor)
+                    : new NotificacaoRevisorMail($artigo, $revisor);
+
+                try {
+                    Mail::to($revisor->email)->queue($mailable);
+                    $revisor->notify(new \App\Notifications\RevisorAtribuido($artigo));
+                } catch (\Exception $emailEx) {
+                    Log::error('Falha ao enviar email ao revisor após atribuição', [
+                        'artigo_id'  => $artigo->id,
+                        'revisor_id' => $revisorId,
+                        'erro'       => $emailEx->getMessage(),
+                    ]);
+                    $rotulo = $tipo === 'interno' ? 'Revisor' : 'Revisor externo';
+                    return redirect()->back()->with('warning', "{$rotulo} atribuído, mas houve falha no envio do e-mail de notificação.");
+                }
             }
 
             $rotulo = $tipo === 'interno' ? 'Revisor' : 'Revisor externo';
-            return redirect()->back()->with('success', "{$rotulo} atribuído com sucesso.");
+            return redirect()->back()->with('success', "{$rotulo} atribuído com sucesso. E-mail de notificação enviado.");
         } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()->back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
+            Log::error('Erro ao atribuir revisor', ['artigo_id' => $id, 'erro' => $e->getMessage()]);
             return redirect()->back()->with('error', 'Ocorreu um erro ao atribuir o revisor.');
         }
     }
@@ -241,6 +263,7 @@ class ArtigoController extends Controller
 
             return redirect()->back()->with('success', 'Editor atualizado com sucesso.');
         } catch (\Exception $e) {
+            Log::error('Erro ao atribuir editor', ['artigo_id' => $id, 'erro' => $e->getMessage()]);
             return redirect()->back()->with('error', 'Erro ao atribuir editor.');
         }
     }
@@ -253,8 +276,8 @@ class ArtigoController extends Controller
         $artigo = Artigo::with('autor', 'edicao', 'coautores')->findOrFail($id);
         $this->authorize('atribuirEditor', $artigo);
 
-        if ($artigo->status !== 'editado') {
-            return redirect()->back()->with('error', 'O artigo precisa estar editado e atribuído a uma edição antes de ser publicado.');
+        if (! in_array($artigo->status, ['editado', 'Aceito'])) {
+            return redirect()->back()->with('error', 'O artigo precisa estar editado (ou aceite) e atribuído a uma edição antes de ser publicado.');
         }
 
         if (! $artigo->edicao_id) {
@@ -270,7 +293,7 @@ class ArtigoController extends Controller
             $emails->push($artigo->autor->email);
         }
         $emails = $emails
-            ->merge($artigo->coautores->pluck('email'))
+            ->merge($artigo->coautores()->pluck('email'))
             ->filter()
             ->unique()
             ->values();
@@ -279,7 +302,48 @@ class ArtigoController extends Controller
             Mail::to($email)->queue(new ArtigoPublicadoMail($artigo));
         }
 
+        if ($artigo->autor) {
+            $artigo->autor->notify(new NovaNotificacao(
+                'O seu artigo foi publicado',
+                "O artigo \"{$artigo->titulo}\" foi publicado na edição \"{$artigo->edicao->titulo}\". Já está disponível ao público.",
+                route('site.artigo', $artigo->id)
+            ));
+        }
+
         return redirect()->back()->with('success', 'Artigo publicado. Autor e coautores notificados.');
+    }
+
+    /**
+     * Serve um ficheiro PDF do artigo (manuscrito ou carta) com headers correctos.
+     * Acessível por utilizadores autenticados via web ou autor guard.
+     */
+    public function servirPdf($id, string $tipo)
+    {
+        $artigo = Artigo::findOrFail($id);
+
+        $caminho = match($tipo) {
+            'manuscrito'    => $artigo->manuscrito,
+            'carta'         => $artigo->carta,
+            'revisado'      => $artigo->artigo_revisado,
+            default         => null,
+        };
+
+        if (! $caminho) {
+            abort(404, 'Ficheiro não encontrado.');
+        }
+
+        $disco = config('submissoes.disco', 'public');
+        $storage = \Illuminate\Support\Facades\Storage::disk($disco);
+
+        if (! $storage->exists($caminho)) {
+            abort(404, 'Ficheiro não encontrado em storage.');
+        }
+
+        return response($storage->get($caminho), 200, [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . basename($caminho) . '"',
+            'Cache-Control'       => 'private, max-age=3600',
+        ]);
     }
 
     /**

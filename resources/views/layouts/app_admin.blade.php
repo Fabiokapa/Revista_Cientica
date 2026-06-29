@@ -4,69 +4,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vanguarda Académia - Autor</title>
+    <title>Vanguarda Académica</title>
     <meta name="description" content="">
-    <meta name="keywords" content="">  
-    
 
     <link href="/assets/img/logo_VA.png" rel="icon">
-    <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-
+    {{-- Bootstrap + ícones (local, uma única cópia) --}}
     <link href="{{ asset('assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    {{-- DataTables --}}
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
 
-    <link href="{{asset('/assets/css/main.css')}}" rel="stylesheet">
-    <link href="{{asset('/assets/css/style.css')}}" rel="stylesheet">
+    {{-- CSS da aplicação --}}
+    <link href="{{ asset('/assets/css/main.css') }}" rel="stylesheet">
+    <link href="{{ asset('/assets/css/style.css') }}" rel="stylesheet">
 
-    <style>
-          /* Cards */
-          .small-box {
-            border-radius: 10px;
-            padding: 20px;
-            color: white;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .small-box i {
-            position: absolute;
-            right: 15px;
-            top: 15px;
-            font-size: 3rem;
-            opacity: .2;
-        }
-    </style>
+    @stack('styles')
 </head>
 
 <body>
 
     @yield('configuracao')
+    @yield('dashboard')
     @yield('admin_edicoes')
     @yield('admin_revisores')
     @yield('admin_detalhes_artigo')
     @yield('admin_detalhes_autor')
     @yield('admin_create_autor')
     @yield('admin_autores')
-    @yield('dashboard')
     @yield('avaliacao_editor')
     @yield('detalhes_avaliacao_artigo')
     @yield('admin_detalhes_usuario')
     @yield('admin_detalhes_utilizador')
-
-    <!-- Indexadores -->
     @yield('indexadores')
 
-    <!-- Painel de autor -->
+    {{-- Painel do autor --}}
     @yield('autor_dashboard')
     @yield('submissao_artigo')
     @yield('minhas_submicoes')
@@ -78,107 +56,104 @@
     @yield('editar_submissao')
     @yield('perfil_autor')
 
-
-
+    {{-- jQuery (uma única cópia) --}}
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    {{-- Bootstrap JS --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-  <!-- Antes do </body>: jQuery + DataTable + Bootstrap 5 integration -->
-  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
-  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    {{-- DataTables --}}
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
 
-  <!-- DataTables com Bootstrap 5 e responsivo -->
-  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
-  <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
-
-  <script>
+    <script>
     $(document).ready(function () {
         $('table.js-datatable').each(function () {
             $(this).DataTable({
                 responsive: true,
-                language: {
-                    url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json'
-                }
+                language: { url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json' }
             });
         });
     });
-</script>
+    </script>
 
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const links = document.querySelectorAll("#navmenu a");
-        const path = window.location.pathname;
-
-        links.forEach(link => {
-            if (link.getAttribute("href") === path.split("/").pop()) {
-              link.classList.add("active");
-            }
-        });
-    });
-</script>
-
-<script>
-    // Toggle sidebar on mobile
-    document.addEventListener('DOMContentLoaded', function() {
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
         const sidebarToggle = document.querySelector('.topbar-toggle');
-        const sidebar = document.querySelector('.sidebar');
-        
+        const sidebar       = document.querySelector('.sidebar');
+        const overlay       = document.getElementById('sidebarOverlay');
+
+        function openSidebar() {
+            sidebar.classList.add('show');
+            if (overlay) overlay.classList.add('show');
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('show');
+            if (overlay) overlay.classList.remove('show');
+        }
+
         if (sidebarToggle && sidebar) {
-            sidebarToggle.addEventListener('click', function() {
-                sidebar.classList.toggle('show');
+            sidebarToggle.addEventListener('click', function () {
+                sidebar.classList.contains('show') ? closeSidebar() : openSidebar();
             });
         }
-        
-        // Close sidebar when clicking outside on mobile
-        document.addEventListener('click', function(event) {
-            if (window.innerWidth < 992) {
-                const isClickInsideSidebar = sidebar.contains(event.target);
-                const isClickInsideToggle = sidebarToggle.contains(event.target);
-                
-                if (!isClickInsideSidebar && !isClickInsideToggle && sidebar.classList.contains('show')) {
-                    sidebar.classList.remove('show');
-                }
-            }
-        });
-        
-        // Auto-expand active menu
+
+        if (overlay) {
+            overlay.addEventListener('click', closeSidebar);
+        }
+
+        // Auto-expandir menu activo
         const activeLink = document.querySelector('.nav-link.active');
         if (activeLink) {
             const parentCollapse = activeLink.closest('.collapse');
             if (parentCollapse) {
-                const bsCollapse = new bootstrap.Collapse(parentCollapse, {
-                    toggle: false
-                });
-                bsCollapse.show();
+                new bootstrap.Collapse(parentCollapse, { toggle: false }).show();
             }
         }
-        
-        // Accordion functionality - close others when one opens
-        const accordionToggles = document.querySelectorAll('.accordion-toggle');
-        accordionToggles.forEach(toggle => {
-            toggle.addEventListener('click', function() {
-                const targetId = this.getAttribute('href');
-                const targetCollapse = document.querySelector(targetId);
-                
-                // If the clicked item is not already showing, close all others
+
+        // Accordion: fechar outros ao abrir um
+        document.querySelectorAll('.accordion-toggle').forEach(function (toggle) {
+            toggle.addEventListener('click', function () {
                 if (!this.classList.contains('collapsed')) {
-                    accordionToggles.forEach(otherToggle => {
-                        if (otherToggle !== this) {
-                            const otherTargetId = otherToggle.getAttribute('href');
-                            const otherCollapse = document.querySelector(otherTargetId);
-                            const bsOtherCollapse = bootstrap.Collapse.getInstance(otherCollapse);
-                            
-                            if (bsOtherCollapse && otherCollapse.classList.contains('show')) {
-                                bsOtherCollapse.hide();
-                            }
+                    document.querySelectorAll('.accordion-toggle').forEach(function (other) {
+                        if (other !== toggle) {
+                            const col = document.querySelector(other.getAttribute('href'));
+                            const inst = col && bootstrap.Collapse.getInstance(col);
+                            if (inst && col.classList.contains('show')) inst.hide();
                         }
                     });
                 }
             });
         });
     });
-</script>
+    </script>
+
+    {{-- Loading global em submissões de formulários --}}
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('form:not([data-no-loading])').forEach(function (form) {
+            form.addEventListener('submit', function () {
+                const btn = form.querySelector('[type="submit"]:not([data-no-loading])');
+                if (!btn || btn.disabled) return;
+                const originalHtml  = btn.innerHTML;
+                const originalWidth = btn.getBoundingClientRect().width;
+                btn.style.minWidth  = originalWidth + 'px';
+                btn.disabled        = true;
+                btn.innerHTML       = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span><span>A processar…</span>';
+                window.addEventListener('pageshow', function () {
+                    btn.disabled       = false;
+                    btn.innerHTML      = originalHtml;
+                    btn.style.minWidth = '';
+                }, { once: true });
+            });
+        });
+    });
+    </script>
+
+    @stack('scripts')
 
 </body>
 </html>

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Autor\AuthController;
+use App\Http\Controllers\Autor\AutorPasswordController;
 use App\Http\Controllers\{
     ProfileController,
     InicialController,
@@ -73,7 +74,7 @@ Route::post('/contato', [ContatoController::class, 'store'])
 Route::get('/politica_acesso_aberto_direito', [InicialController::class, 'politica_acesso'])
 ->name('site.politica_acesso_aberto_direito');
 
-Route::get('/artigos/busca', [InicialController::class, 'buscar_artigo'])->name('site.buscar');
+Route::get('/artigos/busca', [InicialController::class, 'buscar_artigo'])->name('site.buscar_artigo');
 
 
 /*
@@ -82,10 +83,23 @@ Route::get('/artigos/busca', [InicialController::class, 'buscar_artigo'])->name(
 |--------------------------------------------------------------------------
  */
 Route::get('/entrar', [InicialController::class, 'entrar'])->name('site.entrar');
- Route::get('/autor', [AutorController::class, 'create'])->name('site.autor');
+Route::get('/autor', [AutorController::class, 'create'])->name('site.autor');
 Route::post('/autor/cadastrar', [AutorController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('autor.store');
+
+// Recuperação de senha para autores
+Route::middleware('guest:autor')->group(function () {
+    Route::get('/autor/forgot-password', [AutorPasswordController::class, 'showForgotForm'])
+        ->name('autor.password.request');
+    Route::post('/autor/forgot-password', [AutorPasswordController::class, 'sendResetLink'])
+        ->middleware('throttle:5,1')
+        ->name('autor.password.email');
+    Route::get('/autor/reset-password/{token}', [AutorPasswordController::class, 'showResetForm'])
+        ->name('autor.password.reset');
+    Route::post('/autor/reset-password', [AutorPasswordController::class, 'resetPassword'])
+        ->name('autor.password.store');
+});
 
 
 /*
@@ -129,6 +143,8 @@ Route::middleware('auth:autor')->group(function () {
     Route::get('/autor/detalhes_artigo/{id}', [PainelAutorController::class, 'show'])
     ->name('painel.painel_autor.detalhes_submissao');
 
+    Route::get('/autor/artigos/{id}/pdf/{tipo}', [ArtigoController::class, 'servirPdf'])->name('autor.artigos.pdf');
+
     Route::get('/autor/{id}/perfil', [PainelAutorController::class, 'edit'])
         ->name('painel.painel_autor.perfil');
 
@@ -139,6 +155,18 @@ Route::middleware('auth:autor')->group(function () {
     ->name('deletar_artigo.destroy');
 
     Route::post('/autor/logout', [AuthController::class, 'logout'])->name('autor.logout');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Notificações do autor
+    |--------------------------------------------------------------------------
+    */
+    Route::get('/autor/notificacoes', [NotificacoesController::class, 'todasDoAutor'])
+        ->name('autor.notificacoes.todas');
+    Route::get('/autor/notificacoes/{id}/ler', [NotificacoesController::class, 'marcarComoLida'])
+        ->name('autor.notificacoes.ler');
+    Route::post('/autor/notificacoes/ler-todas', [NotificacoesController::class, 'marcarTodasComoLidas'])
+        ->name('autor.notificacoes.lerTodas');
 
     /*
     |--------------------------------------------------------------------------
@@ -193,8 +221,7 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::get('/painel/revista', [revistaController::class, 'index'])->name('painel.revista.index');
-    Route::get('/painel/revista/registrar', [revistaController::class, 'create'])->name('painel.revista.form')->middleware('check.tipo:editor_chefe');
-    Route::post('/revista', [revistaController::class, 'store'])->name('revista.store')->middleware('check.tipo:editor_chefe');
+    Route::post('/painel/revista', [revistaController::class, 'store'])->name('revista.store')->middleware('check.tipo:editor_chefe');
 
 
 
@@ -239,7 +266,7 @@ Route::middleware('auth')->group(function () {
     
     Route::get('/autor/{id}/edit', [AutorController::class, 'edit'])->name('autor.edit')->middleware('check.tipo:editor_chefe');
 
-    Route::put('/autor/{id}/editar', [AutorController::class, 'update'])->name('autor.update')->middleware('check.tipo:editor_chefe');
+    Route::put('/painel/autor/{id}/editar', [AutorController::class, 'update'])->name('painel.autor.update')->middleware('check.tipo:editor_chefe');
     Route::get('/autor/{id}/detalhes', [AutorController::class, 'show_admin'])->name('autor.show')->middleware('check.tipo:editor_chefe');
     Route::delete('/autor/{id}', [AutorController::class, 'destroy'])->name('autor.destroy')->middleware('check.tipo:editor_chefe');
 
@@ -265,6 +292,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/atribuir-revisor-externo/artigos/{id}', [ArtigoController::class, 'atribuirRevisorExterno'])->name('artigos.atribuirRevisorExterno');
 
     Route::get('/artigos/{id}/detalhes', [ArtigoController::class, 'show'])->name('artigos.show');
+
+    Route::get('/artigos/{id}/pdf/{tipo}', [ArtigoController::class, 'servirPdf'])->name('artigos.pdf');
 
     Route::get('/artigos/{id}/editar', [ArtigoController::class, 'edit'])->name('artigos.edit');
 

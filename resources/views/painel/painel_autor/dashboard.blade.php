@@ -1,74 +1,98 @@
 @extends('layouts.app_admin')
 @section('autor_dashboard')
 
-    <!-- Sidebar -->
     @include('components.sidebar_app')
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
-    <!-- Main Content -->
     <div class="main-content">
-        
-        <!-- Topbar -->
         @include('components.topbar')
 
-        <!-- Content Area -->
         <main class="content-area">
-            
-            <!-- Alertas -->
             @include('components.alert')
-            
-            <section class="section">
-                <div class="container">
-                    <h2 class="mb-3" style="color: #011835">Painel do autor/a</h2>
-                    <div class="alert mb-4" style="background-color: #0118353f" role="alert">
-                        Bem-vindo, <strong>{{ Auth::guard('autor')->user()->nome }}</strong>! Aqui você pode acompanhar suas submissões, enviar novos artigos e receber notificações da equipe editorial.
-                    </div>
-                </div>
-    
-                <div class="container">        
-                    <div class="row g-3">
 
-                        <div class="col-md-3">
-                            <a href="{{route('painel.painel_autor.minhas_submicoes')}}">
-                                <div class="small-box" style="background:#ffbb70">
-                                    <h3>{{$total_artigos ?? 0}}</h3>
-                                    <p>Total Submissões</p>
-                                    <i class="bi bi-folder"></i>
+            <div class="container">
+
+                <div class="page-header-row">
+                    <div>
+                        <h2 class="page-title">Painel do Autor</h2>
+                        <p class="page-subtitle">Bem-vindo, <strong>{{ Auth::guard('autor')->user()->nome }}</strong></p>
+                    </div>
+                    <a href="{{ route('painel.painel_autor.submissao') }}" class="btn-custom">
+                        <i class="bi bi-upload me-1"></i> Submeter artigo
+                    </a>
+                </div>
+
+                {{-- Stat Cards --}}
+                <div class="row g-3 mb-4">
+
+                    <div class="col-6 col-lg-3">
+                        <a href="{{ route('painel.painel_autor.minhas_submicoes') }}" class="text-decoration-none">
+                            <div class="stat-card stat-card-blue">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <p class="stat-label">Total Submetidos</p>
+                                        <h3 class="stat-number">{{ $total_artigos ?? 0 }}</h3>
+                                    </div>
+                                    <div class="stat-icon-box">
+                                        <i class="bi bi-folder"></i>
+                                    </div>
                                 </div>
-                            </a>
-                        </div>
-        
-                        <div class="col-md-3">
-                            <a href="{{route('painel.painel_autor.submissao_aprovadas')}}">
-                                <div class="small-box" style="background:#ffbb70">
-                                    <h3>{{$artigos_aprovado ?? 0}}</h3>
-                                    <p>Aprovados</p>
-                                    <i class="bi bi-check-circle"></i>
-                                </div>
-                            </a>
-                        </div>
-        
-                        <div class="col-md-3">
-                            <a href="{{route('painel.painel_autor.submissao_revisao')}}">
-                            <div class="small-box" style="background:#ffbb70; color:#000">
-                                <h3>{{$artigos_revisao ?? 0}}</h3>
-                                <p>Em Revisão</p>
-                                <i class="bi bi-arrow-repeat"></i>
                             </div>
-                            </a>
-                        </div>
-
-                        <div class="col-md-3">
-                            <a href="{{route('painel.painel_autor.submissao_rejeitados')}}">
-                                <div class="small-box" style="background:#ffbb70">
-                                    <h3>{{$artigos_rejeitados ?? 0}}</h3>
-                                    <p>Rejeitados</p>
-                                    <i class="bi bi-x-circle"></i>
-                                </div>
-                            </a>
-                        </div>
+                        </a>
                     </div>
+
+                    <div class="col-6 col-lg-3">
+                        <a href="{{ route('painel.painel_autor.submissao_aprovadas') }}" class="text-decoration-none">
+                            <div class="stat-card stat-card-green">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <p class="stat-label">Aprovados</p>
+                                        <h3 class="stat-number">{{ $artigos_aprovado ?? 0 }}</h3>
+                                    </div>
+                                    <div class="stat-icon-box">
+                                        <i class="bi bi-check-circle"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <a href="{{ route('painel.painel_autor.submissao_revisao') }}" class="text-decoration-none">
+                            <div class="stat-card stat-card-gold">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <p class="stat-label">Em Revisão</p>
+                                        <h3 class="stat-number">{{ $artigos_revisao ?? 0 }}</h3>
+                                    </div>
+                                    <div class="stat-icon-box">
+                                        <i class="bi bi-hourglass-split"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <a href="{{ route('painel.painel_autor.submissao_rejeitados') }}" class="text-decoration-none">
+                            <div class="stat-card stat-card-red">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <p class="stat-label">Rejeitados</p>
+                                        <h3 class="stat-number">{{ $artigos_rejeitados ?? 0 }}</h3>
+                                    </div>
+                                    <div class="stat-icon-box">
+                                        <i class="bi bi-x-circle"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
                 </div>
-            </section>
+
+            </div>
         </main>
     </div>
+
 @endsection

@@ -16,6 +16,10 @@ class PainelAutorController extends Controller
     {
         $autor = Auth::guard('autor')->user();
 
+        if (! $autor) {
+            return redirect()->route('site.entrar')->with('error', 'Sessão expirada.');
+        }
+
         $total_artigos = Artigo::where('autor_id', $autor->id)->count();
 
         $artigos_revisao = Artigo::where('autor_id', $autor->id)
@@ -52,14 +56,25 @@ class PainelAutorController extends Controller
 
     public function show($id)
     {
-        $artigo = Artigo::with('autor')->findOrFail($id);
+        $autor = Auth::guard('autor')->user();
+        $artigo = Artigo::with(['autor', 'coautores' => fn ($q) => $q->orderBy('ordem')])->findOrFail($id);
+
+        if ($artigo->autor_id !== $autor->id) {
+            abort(403);
+        }
+
         return view('painel.painel_autor.detalhes_submissao', compact('artigo'));
     }
 
     public function edit($id)
     {
-        $autor = Autor::with('artigos')->findOrFail($id);
-        return view('painel.painel_autor.perfil', compact('autor'));
+        $autor = Autor::findOrFail($id);
+
+        $totalArtigos    = Artigo::where('autor_id', $autor->id)->count();
+        $totalPublicados = Artigo::where('autor_id', $autor->id)->where('status', 'Publicado')->count();
+        $totalRevisao    = Artigo::where('autor_id', $autor->id)->where('status', 'revisão')->count();
+
+        return view('painel.painel_autor.perfil', compact('autor', 'totalArtigos', 'totalPublicados', 'totalRevisao'));
     }
 
     public function update(Request $request, $id)
@@ -77,7 +92,6 @@ class PainelAutorController extends Controller
                 'curriculo'    => 'required|string',
                 'area'         => 'required|string',
                 'conflito'     => 'required|in:nenhum,sim',
-                'ativo'        => 'required|in:0,1',
                 'foto_perfil'  => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             ]);
 
@@ -92,6 +106,8 @@ class PainelAutorController extends Controller
             } else {
                 unset($validated['password']);
             }
+
+            $validated['conflito'] = $validated['conflito'] === 'sim';
 
             $autor->update($validated);
 

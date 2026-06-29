@@ -1,34 +1,19 @@
 @extends('layouts.app_admin')
 @section('submissao_revisao')
 
-    <!-- Sidebar -->
     @include('components.sidebar_app')
-    
 
-    <!-- Main Content -->
     <div class="main-content">
-    
-        <!-- Topbar -->
         @include('components.topbar')
 
-        
-        <br>
-
-        <!-- Alertas -->
-        @include('components.alert')
-
         <main class="content-area">
+            @include('components.alert')
+
             <section class="section">
                 <div class="container painel-container">
                     <h3 class="mb-3" style="color: #011835">Todas as submissões em revisão</h3>
 
-                    @if (session('success'))
-                        <div class="alert alert-success">{{ session('success') }}</div>
-                    @endif
-
-                    @if (session('error'))
-                        <div class="alert alert-danger">{{ session('error') }}</div>
-                    @endif
+                    @php $autorAtual = Auth::guard('autor')->user(); @endphp
 
                     <table class="js-datatable table align-middle table-striped table-hover w-100">
                         <thead class="table-light">
@@ -39,61 +24,50 @@
                                 <th data-priority="1">Acções</th>
                             </tr>
                         </thead>
-                            <tbody>
-                                @foreach ($artigos as $key => $value)
-                                    <tr>
-                                        <td><strong>{{ $value->titulo }}<strong></td>
-                                        <td>{{ $value->status }}</td>
-                                        <td>{{\carbon\Carbon::parse($value->created_at)->format('d-m-Y') ?? 'N/A'}}</td>
-                                            
-                                        <!-- Botões -->
-                                        <td>
-                                            @auth
-                                                @if (empty($value->revisor_id))
-                                                    <a href="{{ route('painel.painel_autor.editar_sub', $value->id) }}" class="btn btn-sm btn-outline-primary">
-                                                        Editar
-                                                    </a>
-                                                @endif
-                                            @endauth
-                                            
-                                            @auth
-                                            @if (empty($value->revisor_id))
-                                                    <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalDeletar{{ $value->id }}">
-                                                        Deletar
-                                                    </button>
-                                                @endif
-                                            @endauth
+                        <tbody>
+                            @foreach ($artigos as $value)
+                                <tr>
+                                    <td><strong>{{ $value->titulo }}</strong></td>
+                                    <td>{{ $value->status }}</td>
+                                    <td>{{ \Carbon\Carbon::parse($value->created_at)->format('d-m-Y') }}</td>
+                                    <td>
+                                        @if($autorAtual && empty($value->revisor_id))
+                                            <a href="{{ route('painel.painel_autor.editar_sub', $value->id) }}"
+                                               class="btn btn-sm btn-outline-primary">Editar</a>
 
-                                            <a href="{{ route('painel.painel_autor.editar_submissao', $value->id) }}" class="btn btn-sm btn-outline-secondary">
-                                                Fazer revisão
-                                            </a>
-                                        </td>
-                                    </tr>
+                                            <button class="btn btn-sm btn-outline-danger"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modalDeletar{{ $value->id }}">Deletar</button>
+                                        @endif
 
-                                    <!-- Modal Deletar -->
-                                    <div class="modal fade" id="modalDeletar{{ $value->id }}" tabindex="-1" aria-labelledby="deletarLabel{{ $value->id }}" aria-hidden="true">
-                                        <div class="modal-dialog">
-                                            <div class="modal-content text-white">
-                                                <div class="modal-header bg-danger">
-                                                    <h5 class="modal-title" id="deletarLabel{{ $value->id }}">Confirmar Exclusão</h5>
-                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <p>Tem certeza que deseja excluir o artigo <strong>{{ $value->titulo }}?</p>
-                                                </div>
-                                                <form action="{{ route('deletar_artigo.destroy', $value->id) }}" method="POST">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <div class="modal-footer">
-                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                                        <button type="submit" class="btn btn-danger">Excluir</button>
-                                                    </div>
-                                                </form>
+                                        <a href="{{ route('painel.painel_autor.editar_submissao', $value->id) }}"
+                                           class="btn btn-sm btn-outline-secondary">Fazer revisão</a>
+                                    </td>
+                                </tr>
+
+                                <div class="modal fade" id="modalDeletar{{ $value->id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header card-header-dark">
+                                                <h5 class="modal-title">Confirmar Exclusão</h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                                             </div>
+                                            <div class="modal-body">
+                                                <p>Tem a certeza que deseja excluir <strong>{{ $value->titulo }}</strong>?</p>
+                                            </div>
+                                            <form action="{{ route('deletar_artigo.destroy', $value->id) }}" method="POST">
+                                                @csrf
+                                                @method('DELETE')
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                                                    <button type="submit" class="btn btn-danger">Excluir</button>
+                                                </div>
+                                            </form>
                                         </div>
                                     </div>
-                                @endforeach
-                            </tbody>
+                                </div>
+                            @endforeach
+                        </tbody>
                     </table>
                 </div>
             </section>

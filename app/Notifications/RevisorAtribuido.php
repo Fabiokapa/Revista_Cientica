@@ -25,9 +25,9 @@ class RevisorAtribuido extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'titulo' => $this->artigo->titulo,
-            'autor'  => $this->artigo->autor_nome,
-            'link'   => route('artigos.show', $this->artigo->id),
+            'titulo'   => 'Artigo atribuído para revisão',
+            'mensagem' => "Foi-lhe atribuído o artigo \"{$this->artigo->titulo}\" para revisão.",
+            'link'     => route('artigos.show', $this->artigo->id),
         ];
     }
 }

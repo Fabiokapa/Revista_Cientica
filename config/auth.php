@@ -107,6 +107,13 @@ return [
             'expire' => 60,
             'throttle' => 60,
         ],
+
+        'autores' => [
+            'provider' => 'autores',
+            'table' => 'autor_password_reset_tokens',
+            'expire' => 60,
+            'throttle' => 60,
+        ],
     ],
 
     /*

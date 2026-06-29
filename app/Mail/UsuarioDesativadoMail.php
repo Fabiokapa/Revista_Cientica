@@ -3,12 +3,13 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-class UsuarioDesativadoMail extends Mailable
+class UsuarioDesativadoMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
@@ -22,7 +23,7 @@ class UsuarioDesativadoMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Sua conta foi desativada',
+            subject: 'A sua conta foi desactivada',
         );
     }
 

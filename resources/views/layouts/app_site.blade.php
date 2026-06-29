@@ -78,4 +78,30 @@
     });
 </script>
 
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('form:not([data-no-loading])').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            const btn = form.querySelector('[type="submit"]:not([data-no-loading])');
+            if (!btn || btn.disabled) return;
+
+            const originalHtml  = btn.innerHTML;
+            const originalWidth = btn.getBoundingClientRect().width;
+
+            btn.style.minWidth  = originalWidth + 'px';
+            btn.disabled        = true;
+            btn.innerHTML       =
+                '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>'
+                + '<span>A processar…</span>';
+
+            window.addEventListener('pageshow', function () {
+                btn.disabled  = false;
+                btn.innerHTML = originalHtml;
+                btn.style.minWidth = '';
+            }, { once: true });
+        });
+    });
+});
+</script>
+
 </html>

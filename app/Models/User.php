@@ -3,9 +3,11 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\ResetPasswordNotification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -39,6 +41,7 @@ class User extends Authenticatable
         'especialidade',
         'universidade',
         'foto',
+        'comissao_internacional',
     ];
 
     /**
@@ -59,28 +62,34 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'email_verified_at'       => 'datetime',
+            'password'                => 'hashed',
+            'comissao_internacional'  => 'boolean',
         ];
+    }
+
+    public function getFotoUrlAttribute(): string
+    {
+        if ($this->foto && Storage::disk('public')->exists($this->foto)) {
+            return asset('storage/' . $this->foto);
+        }
+
+        $initials = urlencode(substr($this->name, 0, 2));
+        return "https://ui-avatars.com/api/?name={$initials}&background=011835&color=ffbb70&size=200&bold=true";
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 
     public function isAdmin(): bool
     {
-        return $this->role === self::ROLE_ADMIN;
+        return $this->tipo === self::ROLE_ADMIN;
     }
 
     public function isProfessor(): bool
     {
-        return $this->role === self::ROLE_PROFESSOR;
-    }
-
-    public function hasRole($role)
-    {
-        return $this->role === $role;
-    }
-
-    public function hasAnyRole($roles)
-    {
-        return in_array($this->role, (array) $roles);
+        return $this->tipo === self::ROLE_PROFESSOR;
     }
 }

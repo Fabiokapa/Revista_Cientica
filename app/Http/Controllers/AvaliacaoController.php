@@ -8,11 +8,14 @@ use App\Http\Requests\StoreAvaliacaoRequest;
 use App\Mail\ArtigoAprovadoMail;
 use App\Mail\ArtigoRejeitadoMail;
 use App\Mail\AvaliacaoAprovadaMail;
+use App\Mail\AvaliacaoExternaConcluídaMail;
 use App\Mail\AvaliacaoRevisaoMail;
 use App\Models\Artigo;
 use App\Models\Avaliacao;
 use App\Models\AvaliacaoRevisorExterno;
 use App\Models\Edicao;
+use App\Models\User;
+use App\Notifications\NovaNotificacao;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -107,7 +110,19 @@ class AvaliacaoController extends Controller
             $autor = $artigo->autor;
             if ($autor) {
                 Mail::to($autor->email)->queue(new AvaliacaoRevisaoMail($avaliacao, $artigo));
+                $autor->notify(new NovaNotificacao(
+                    'O seu artigo requer revisão',
+                    "O artigo \"{$artigo->titulo}\" foi avaliado e requer revisão (nota: {$avaliacao->nota_final}/15). Por favor submeta uma versão actualizada.",
+                    route('painel.painel_autor.minhas_submicoes')
+                ));
             }
+
+            // Notifica editor-chefe no sistema que o artigo foi enviado para revisão
+            $this->notificarEditoresChefe(
+                'Artigo enviado para revisão',
+                "O artigo \"{$artigo->titulo}\" foi avaliado e requer revisão pelo autor (nota: {$avaliacao->nota_final}).",
+                route('artigos.show', $artigo->id)
+            );
             return;
         }
 
@@ -115,6 +130,22 @@ class AvaliacaoController extends Controller
         if ($editor) {
             Mail::to($editor->email)->queue(new AvaliacaoAprovadaMail($avaliacao, $artigo));
         }
+
+        // Notifica editor-chefe no sistema que a avaliação foi aprovada
+        $this->notificarEditoresChefe(
+            'Avaliação interna concluída',
+            "O artigo \"{$artigo->titulo}\" foi avaliado com nota {$avaliacao->nota_final} e aprovado para edição.",
+            route('artigos.show', $artigo->id)
+        );
+    }
+
+    /**
+     * Envia NovaNotificacao (database) a todos os editores-chefe.
+     */
+    private function notificarEditoresChefe(string $titulo, string $mensagem, string $link): void
+    {
+        User::where('tipo', 'editor_chefe')->get()
+            ->each(fn ($u) => $u->notify(new NovaNotificacao($titulo, $mensagem, $link)));
     }
 
     protected function atualizarStatusArtigo($artigoId, $veredito): void
@@ -180,6 +211,13 @@ class AvaliacaoController extends Controller
 
             $artigo->save();
 
+            // Notifica editor-chefe que o artigo está editado e pronto para publicação
+            $this->notificarEditoresChefe(
+                'Artigo pronto para publicação',
+                "O artigo \"{$artigo->titulo}\" foi editado e está aguardando publicação.",
+                route('artigos.show', $artigo->id)
+            );
+
             return redirect()->back()->with('success', 'Edição concluída com sucesso!');
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return redirect()->back()->with('error', 'Edição não encontrada.');
@@ -228,12 +266,30 @@ class AvaliacaoController extends Controller
             $emails->push($artigo->autor->email);
         }
         $emails = $emails
-            ->merge($artigo->coautores->pluck('email'))
+            ->merge($artigo->coautores()->pluck('email'))
             ->filter()->unique()->values();
 
         foreach ($emails as $email) {
             Mail::to($email)->queue($mailable);
         }
+
+        // Notifica o autor via base de dados
+        if ($artigo->autor) {
+            $decisaoAutor = $request->status === 'Aceito' ? 'aceite' : 'rejeitado';
+            $artigo->autor->notify(new NovaNotificacao(
+                "Artigo {$decisaoAutor}",
+                "O seu artigo \"{$artigo->titulo}\" foi {$decisaoAutor} pela equipa editorial.",
+                route('painel.painel_autor.minhas_submicoes')
+            ));
+        }
+
+        // Notifica editor-chefe sobre a decisão final do editor
+        $decisao = $request->status === 'Aceito' ? 'aceite' : 'rejeitado';
+        $this->notificarEditoresChefe(
+            "Artigo {$decisao}",
+            "O editor tomou decisão final sobre \"{$artigo->titulo}\": {$request->status}.",
+            route('artigos.show', $artigo->id)
+        );
 
         return redirect()->back()->with('success', 'Decisão registada. Autor e coautores notificados.');
     }
@@ -267,16 +323,45 @@ class AvaliacaoController extends Controller
         $dados['nota_final'] = $soma;
 
         try {
-            AvaliacaoRevisorExterno::create($dados);
-            return redirect()->back()->with('success', 'Avaliação externa registada.');
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-            return redirect()->back()->with('error', 'Ocorreu um erro.');
+            // Desmarca avaliações externas anteriores deste artigo para que `current` aponte só à mais nova
+            AvaliacaoRevisorExterno::where('artigo_id', $dados['artigo_id'])
+                ->update(['current' => false]);
+
+            $avaliacaoExt = AvaliacaoRevisorExterno::create($dados + ['current' => true]);
+
+            $artigo  = Artigo::find($dados['artigo_id']);
+            $revisor = Auth::user();
+
+            if ($artigo && $revisor) {
+                // Notificação DB a todos os editores-chefe
+                $this->notificarEditoresChefe(
+                    'Avaliação externa concluída',
+                    "O revisor externo {$revisor->name} concluiu a avaliação do artigo \"{$artigo->titulo}\" (nota: {$dados['nota_final']}/15).",
+                    route('artigos.show', $artigo->id)
+                );
+
+                // Email a todos os editores-chefe
+                $editoresChefe = User::where('tipo', 'editor_chefe')->get();
+                foreach ($editoresChefe as $editorChefe) {
+                    Mail::to($editorChefe->email)
+                        ->queue(new AvaliacaoExternaConcluídaMail($artigo, $avaliacaoExt, $revisor));
+                }
+            }
+
+            return redirect()->back()->with('success', 'Avaliação externa registada. Editor-chefe notificado.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Ocorreu um erro ao registar a avaliação.');
         }
     }
 
     public function AvaliacaoRevisorEx(Request $request, $id)
     {
         $avaliacao_revisor = AvaliacaoRevisorExterno::current()->where('artigo_id', $id)->first();
+
+        if (! $avaliacao_revisor) {
+            return redirect()->back()->with('error', 'Ainda não existe avaliação do revisor externo para este artigo.');
+        }
+
         return view('painel.avaliacao.show_avaliacao_ext', compact('avaliacao_revisor'));
     }
 }

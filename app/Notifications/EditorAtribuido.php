@@ -4,7 +4,6 @@ namespace App\Notifications;
 
 use App\Models\Artigo;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class EditorAtribuido extends Notification
@@ -20,15 +19,15 @@ class EditorAtribuido extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['database']; // envia email + salva no banco
+        return ['database'];
     }
 
     public function toArray(object $notifiable): array
     {
         return [
-            'titulo' => $this->artigo->titulo,
-            'autor'  => $this->artigo->autor_nome,
-            'link'   => route('artigos.show', $this->artigo->id),
+            'titulo'   => 'Artigo atribuído para edição',
+            'mensagem' => "Foi-lhe atribuído o artigo \"{$this->artigo->titulo}\" para edição científica.",
+            'link'     => route('artigos.show', $this->artigo->id),
         ];
     }
 }
